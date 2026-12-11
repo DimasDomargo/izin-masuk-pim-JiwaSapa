@@ -127,5 +127,12 @@ CREATE TABLE IF NOT EXISTS artikel_cache (
     ringkasan TEXT NOT NULL,
     sumber_url VARCHAR(255) NOT NULL,
     gambar_url VARCHAR(255) NULL,
-    published_at DATETIME NOT NULL
+    published_at DATETIME NOT NULL,
+    kategori VARCHAR(60) NULL,
+    isi TEXT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+DELETE FROM artikel_cache;
+INSERT INTO artikel_cache (judul, kategori, ringkasan, isi, sumber_url, published_at) VALUES
+('Mengenali tanda burnout sebelum tubuh kehabisan tenaga', 'Jeda & Istirahat', 'Kelelahan yang tidak hilang meski sudah tidur panjang bisa jadi sinyal lembut bahwa pikiranmu butuh ruang bernapas.', 'Burnout sering datang pelan-pelan: mulai dari sulit fokus pada hal sederhana, mudah tersinggung, hingga merasa berjarak dari aktivitas yang biasanya disukai. Memberi izin pada diri sendiri untuk mengambil jeda 10 menit tanpa layar dan bercerita dengan orang yang tepat adalah langkah awal yang baik.', '', NOW()),
+('Latihan grounding 5-4-3-2-1 saat pikiran mulai berpacu', 'Menenangkan Diri', 'Teknik sederhana memakai panca indera untuk menarik perhatianmu kembali ke momen saat ini secara perlahan.', 'Saat rasa khawatir datang tiba-tiba, coba amati 5 benda di sekitarmu, sentuh 4 tekstur yang berbeda, dengarkan 3 suara lembut, kenali 2 aroma, dan tarik 1 napas panjang. Cara ini membantu tubuh merasa lebih aman.', '', NOW()),
+('Kenapa tidur teratur membantu suasana hati lebih stabil', 'Ritme Harian', 'Jam tidur yang konsisten memberi kesempatan bagi otak untuk merapikan emosi yang menumpuk sepanjang hari.', 'Tidur bukan sekadar istirahat fisik. Pada fase tidur nyenyak, otak memproses ulang pengalaman emosional harian sehingga keesokan paginya kita lebih siap merespons situasi tanpa mudah kewalahan.', '', NOW());

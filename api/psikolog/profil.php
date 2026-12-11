@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-require_once __DIR__ . '/../../config/database.php';
+require_once __DIR__ . '/../../config/helpers.php';
 require_once __DIR__ . '/../../config/response.php';
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
@@ -10,9 +10,9 @@ if ($method !== 'GET' && $method !== 'POST') {
     jsonResponse(false, 'Metode HTTP tidak diizinkan.', [], 405);
 }
 
-$user = requireRole('psikolog');
+$user       = requireRole('psikolog');
 $psikologId = (int) $user['id'];
-$pdo = getDB();
+$pdo        = getDB();
 
 try {
     if ($method === 'GET') {
@@ -27,6 +27,8 @@ try {
                 tarif_tatap_muka,
                 izinkan_3_jam,
                 alamat_praktik,
+                midtrans_server_key,
+                midtrans_client_key,
                 is_profile_complete
             FROM profil_psikolog
             WHERE psikolog_id = ?
@@ -36,38 +38,39 @@ try {
         $profil = $stmt->fetch();
 
         if (!$profil) {
-            jsonResponse(false, 'Profil psikolog tidak ditemukan.', [], 404);
+            $pdo->prepare('INSERT IGNORE INTO profil_psikolog (psikolog_id) VALUES (?)')->execute([$psikologId]);
+            $stmt->execute([$psikologId]);
+            $profil = $stmt->fetch();
         }
 
-        $profil['psikolog_id'] = (int) $profil['psikolog_id'];
-        $profil['tarif_chat'] = (int) $profil['tarif_chat'];
-        $profil['tarif_audio'] = (int) $profil['tarif_audio'];
-        $profil['tarif_video'] = (int) $profil['tarif_video'];
-        $profil['tarif_tatap_muka'] = (int) $profil['tarif_tatap_muka'];
-        $profil['izinkan_3_jam'] = (int) $profil['izinkan_3_jam'];
+        $profil['psikolog_id']         = (int) $profil['psikolog_id'];
+        $profil['tarif_chat']          = (int) $profil['tarif_chat'];
+        $profil['tarif_audio']         = (int) $profil['tarif_audio'];
+        $profil['tarif_video']         = (int) $profil['tarif_video'];
+        $profil['tarif_tatap_muka']    = (int) $profil['tarif_tatap_muka'];
+        $profil['izinkan_3_jam']       = (int) $profil['izinkan_3_jam'];
         $profil['is_profile_complete'] = (int) $profil['is_profile_complete'];
 
-        jsonResponse(true, 'Profil psikolog berhasil dimuat.', [
-            'profil' => $profil,
-        ]);
+        jsonResponse(true, 'Profil psikolog berhasil dimuat.', ['profil' => $profil]);
     }
 
-    $input = getJsonInput();
-    $spesialisasi = trim((string) ($input['spesialisasi'] ?? ''));
-    $bio = trim((string) ($input['bio'] ?? ''));
-    $tarifChat = (int) ($input['tarif_chat'] ?? 0);
-    $tarifAudio = (int) ($input['tarif_audio'] ?? 0);
-    $tarifVideo = (int) ($input['tarif_video'] ?? 0);
-    $tarifTatapMuka = (int) ($input['tarif_tatap_muka'] ?? 0);
-    $izinkan3Jam = (int) ($input['izinkan_3_jam'] ?? 0);
-    $alamatPraktik = trim((string) ($input['alamat_praktik'] ?? ''));
+    $input             = getJsonInput();
+    $spesialisasi      = trim((string) ($input['spesialisasi'] ?? ''));
+    $bio               = trim((string) ($input['bio'] ?? ''));
+    $tarifChat         = (int) ($input['tarif_chat'] ?? 0);
+    $tarifAudio        = (int) ($input['tarif_audio'] ?? 0);
+    $tarifVideo        = (int) ($input['tarif_video'] ?? 0);
+    $tarifTatapMuka    = (int) ($input['tarif_tatap_muka'] ?? 0);
+    $izinkan3Jam       = !empty($input['izinkan_3_jam']) ? 1 : 0;
+    $alamatPraktik     = trim((string) ($input['alamat_praktik'] ?? ''));
+    $midtransServerKey = array_key_exists('midtrans_server_key', $input)
+        ? trim((string) $input['midtrans_server_key'])
+        : null;
+    $midtransClientKey = array_key_exists('midtrans_client_key', $input)
+        ? trim((string) $input['midtrans_client_key'])
+        : null;
 
-    if (
-        $tarifChat < 0
-        || $tarifAudio < 0
-        || $tarifVideo < 0
-        || $tarifTatapMuka < 0
-    ) {
+    if ($tarifChat < 0 || $tarifAudio < 0 || $tarifVideo < 0 || $tarifTatapMuka < 0) {
         jsonResponse(false, 'Tarif tidak boleh bernilai negatif.', [], 400);
     }
 
@@ -75,37 +78,29 @@ try {
         jsonResponse(false, 'Alamat praktik wajib diisi jika tarif tatap muka aktif.', [], 400);
     }
 
-    $hasTarif = (
-        $tarifChat > 0
-        || $tarifAudio > 0
-        || $tarifVideo > 0
-        || $tarifTatapMuka > 0
-    );
+    $hasTarif          = ($tarifChat > 0 || $tarifAudio > 0 || $tarifVideo > 0 || $tarifTatapMuka > 0);
     $isProfileComplete = ($spesialisasi !== '' && $bio !== '' && $hasTarif) ? 1 : 0;
 
     $stmt = $pdo->prepare("
         INSERT INTO profil_psikolog (
-            psikolog_id,
-            spesialisasi,
-            bio,
-            tarif_chat,
-            tarif_audio,
-            tarif_video,
-            tarif_tatap_muka,
-            izinkan_3_jam,
-            alamat_praktik,
+            psikolog_id, spesialisasi, bio,
+            tarif_chat, tarif_audio, tarif_video, tarif_tatap_muka,
+            izinkan_3_jam, alamat_praktik,
+            midtrans_server_key, midtrans_client_key,
             is_profile_complete
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON DUPLICATE KEY UPDATE
-            spesialisasi = VALUES(spesialisasi),
-            bio = VALUES(bio),
-            tarif_chat = VALUES(tarif_chat),
-            tarif_audio = VALUES(tarif_audio),
-            tarif_video = VALUES(tarif_video),
-            tarif_tatap_muka = VALUES(tarif_tatap_muka),
-            izinkan_3_jam = VALUES(izinkan_3_jam),
-            alamat_praktik = VALUES(alamat_praktik),
+            spesialisasi        = VALUES(spesialisasi),
+            bio                 = VALUES(bio),
+            tarif_chat          = VALUES(tarif_chat),
+            tarif_audio         = VALUES(tarif_audio),
+            tarif_video         = VALUES(tarif_video),
+            tarif_tatap_muka    = VALUES(tarif_tatap_muka),
+            izinkan_3_jam       = VALUES(izinkan_3_jam),
+            alamat_praktik      = VALUES(alamat_praktik),
+            midtrans_server_key = COALESCE(VALUES(midtrans_server_key), midtrans_server_key),
+            midtrans_client_key = COALESCE(VALUES(midtrans_client_key), midtrans_client_key),
             is_profile_complete = VALUES(is_profile_complete)
     ");
     $stmt->execute([
@@ -118,20 +113,26 @@ try {
         $tarifTatapMuka,
         $izinkan3Jam,
         $alamatPraktik !== '' ? $alamatPraktik : null,
+        $midtransServerKey === '' ? null : $midtransServerKey,
+        $midtransClientKey === '' ? null : $midtransClientKey,
         $isProfileComplete,
     ]);
 
+    if ($isProfileComplete === 1) {
+        ensure28DaySlots($pdo, $psikologId);
+    }
+
     jsonResponse(true, 'Profil psikolog berhasil disimpan.', [
         'profil' => [
-            'psikolog_id' => $psikologId,
-            'spesialisasi' => $spesialisasi,
-            'bio' => $bio,
-            'tarif_chat' => $tarifChat,
-            'tarif_audio' => $tarifAudio,
-            'tarif_video' => $tarifVideo,
-            'tarif_tatap_muka' => $tarifTatapMuka,
-            'izinkan_3_jam' => $izinkan3Jam,
-            'alamat_praktik' => $alamatPraktik !== '' ? $alamatPraktik : null,
+            'psikolog_id'         => $psikologId,
+            'spesialisasi'        => $spesialisasi,
+            'bio'                 => $bio,
+            'tarif_chat'          => $tarifChat,
+            'tarif_audio'         => $tarifAudio,
+            'tarif_video'         => $tarifVideo,
+            'tarif_tatap_muka'    => $tarifTatapMuka,
+            'izinkan_3_jam'       => $izinkan3Jam,
+            'alamat_praktik'      => $alamatPraktik !== '' ? $alamatPraktik : null,
             'is_profile_complete' => $isProfileComplete,
         ],
     ]);

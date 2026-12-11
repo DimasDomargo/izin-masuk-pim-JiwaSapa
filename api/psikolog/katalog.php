@@ -3,22 +3,23 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../config/response.php';
+require_once __DIR__ . '/../auth/bootstrap.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     jsonResponse(false, 'Metode HTTP tidak diizinkan.', [], 405);
 }
 
-$q = trim((string) ($_GET['q'] ?? ''));
+$q    = trim((string) ($_GET['q'] ?? ''));
 $mode = trim((string) ($_GET['mode'] ?? ''));
 
 $allowedModes = ['chat', 'audio', 'video', 'tatap_muka'];
-
 if ($mode !== '' && !in_array($mode, $allowedModes, true)) {
     jsonResponse(false, 'Mode layanan tidak valid.', [], 400);
 }
 
 try {
     $pdo = getDB();
+    ensureDefaultPsikolog($pdo);
 
     $sql = "
         SELECT
@@ -45,20 +46,32 @@ try {
     $params = [];
 
     if ($q !== '') {
-        $sql .= "
-            AND (
-                u.nama LIKE ?
-                OR pp.spesialisasi LIKE ?
-            )
-        ";
-        $params[] = "%{$q}%";
-        $params[] = "%{$q}%";
+        $synonyms = [
+            'hubungan' => ['hubungan', 'relasi', 'keluarga', 'pasangan'],
+            'cemas'    => ['cemas', 'kecemasan', 'panik', 'overthinking'],
+            'stres'    => ['stres', 'burnout', 'tekanan'],
+            'depresi'  => ['depresi', 'sedih', 'emosi'],
+            'trauma'   => ['trauma', 'keluarga'],
+            'karier'   => ['karier', 'kerja', 'pengembangan diri'],
+        ];
+        $lowerQ = strtolower($q);
+        $terms  = $synonyms[$lowerQ] ?? [$q];
+
+        $orClauses = [];
+        foreach ($terms as $term) {
+            $orClauses[] = '(u.nama LIKE ? OR pp.spesialisasi LIKE ? OR pp.bio LIKE ?)';
+            $like = "%{$term}%";
+            $params[] = $like;
+            $params[] = $like;
+            $params[] = $like;
+        }
+        $sql .= ' AND (' . implode(' OR ', $orClauses) . ') ';
     }
 
     $tarifColumns = [
-        'chat' => 'pp.tarif_chat',
-        'audio' => 'pp.tarif_audio',
-        'video' => 'pp.tarif_video',
+        'chat'       => 'pp.tarif_chat',
+        'audio'      => 'pp.tarif_audio',
+        'video'      => 'pp.tarif_video',
         'tatap_muka' => 'pp.tarif_tatap_muka',
     ];
 
@@ -78,7 +91,7 @@ try {
             pp.tarif_tatap_muka,
             pp.izinkan_3_jam,
             pp.alamat_praktik
-        ORDER BY u.nama ASC
+        ORDER BY rata_rating DESC, total_ulasan DESC, u.nama ASC
     ";
 
     $stmt = $pdo->prepare($sql);
@@ -86,16 +99,14 @@ try {
     $rows = $stmt->fetchAll();
 
     foreach ($rows as &$row) {
-        $row['psikolog_id'] = (int) $row['psikolog_id'];
-        $row['tarif_chat'] = (int) $row['tarif_chat'];
-        $row['tarif_audio'] = (int) $row['tarif_audio'];
-        $row['tarif_video'] = (int) $row['tarif_video'];
+        $row['psikolog_id']      = (int) $row['psikolog_id'];
+        $row['tarif_chat']       = (int) $row['tarif_chat'];
+        $row['tarif_audio']      = (int) $row['tarif_audio'];
+        $row['tarif_video']      = (int) $row['tarif_video'];
         $row['tarif_tatap_muka'] = (int) $row['tarif_tatap_muka'];
-        $row['izinkan_3_jam'] = (int) $row['izinkan_3_jam'];
-        $row['rata_rating'] = $row['rata_rating'] === null
-            ? null
-            : (float) $row['rata_rating'];
-        $row['total_ulasan'] = (int) $row['total_ulasan'];
+        $row['izinkan_3_jam']    = (int) $row['izinkan_3_jam'];
+        $row['rata_rating']      = $row['rata_rating'] === null ? null : (float) $row['rata_rating'];
+        $row['total_ulasan']     = (int) $row['total_ulasan'];
     }
     unset($row);
 

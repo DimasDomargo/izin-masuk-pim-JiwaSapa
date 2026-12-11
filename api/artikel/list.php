@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../config/response.php';
+require_once __DIR__ . '/../auth/bootstrap.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     jsonResponse(false, 'Metode HTTP tidak diizinkan.', [], 405);
@@ -10,6 +11,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 
 try {
     $pdo = getDB();
+    ensureDefaultArticles($pdo);
 
     $stmt = $pdo->query("
         SELECT
@@ -18,7 +20,9 @@ try {
             ringkasan,
             sumber_url,
             gambar_url,
-            published_at
+            published_at,
+            kategori,
+            isi
         FROM artikel_cache
         ORDER BY published_at DESC
         LIMIT 6
@@ -36,4 +40,4 @@ try {
     ]);
 } catch (Throwable $e) {
     jsonResponse(false, 'Terjadi kesalahan server.', [], 500);
-}  
+}

@@ -1,86 +1,96 @@
-<div x-show="$store.auth.modalOpen" x-cloak class="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4"
+<div class="ov" :class="$store.auth.modalOpen ? 'on' : ''" x-show="$store.auth.modalOpen" x-cloak
+     @keydown.escape.window="if ($store.auth.modalOpen) $store.auth.closeModal()"
+     @click.self="$store.auth.closeModal()"
      x-data="{
-        loading: false,
+        loading: false, errMsg: '',
         loginForm: { email: '', password: '' },
         regForm: { nama: '', email: '', password: '', setuju_kebijakan: false },
-        handleSuccess(user, message, title) {
+        forgotEmail: '',
+        handleSuccess(user, message) {
+            this.errMsg = '';
             $store.auth.user = user;
             $store.auth.modalOpen = false;
             window.dispatchEvent(new CustomEvent('jiwasapa:auth-changed', { detail: user }));
-            Swal.fire({ icon: 'success', title, text: message, timer: 1200, showConfirmButton: false }).then(() => {
-                if (user.role === 'admin' && !window.location.pathname.endsWith('admin.php')) {
-                    window.location.href = `${window.APP_URL}/public/admin.php`;
-                }
-            });
+            showToast(message || ('Halo, ' + user.nama + '!'));
+            if ($store.auth.pendingCallback) { $store.auth.runPendingCallback(); return; }
+            if (user.role === 'admin' && !window.location.pathname.endsWith('admin.php')) window.location.href = `${window.APP_URL}/public/admin.php`;
+            else if (user.role === 'psikolog' && window.location.pathname.endsWith('index.php')) window.location.href = `${window.APP_URL}/public/jadwal.php`;
         },
         async submitLogin() {
-            this.loading = true;
-            const res = await JiwaApi.post('auth/login.php', this.loginForm);
-            this.loading = false;
-            if (res.success) {
-                this.handleSuccess(res.data.user, res.message, 'Berhasil Masuk');
-            } else {
-                Swal.fire('Gagal Masuk', res.message, 'error');
-            }
+            this.errMsg = ''; this.loading = true;
+            try {
+                const res = await JiwaApi.post('auth/login.php', this.loginForm);
+                if (res.success && res.data?.user) this.handleSuccess(res.data.user, res.message);
+                else this.errMsg = res.message || 'Email atau kata sandi salah.';
+            } finally { this.loading = false; }
         },
         async submitRegister() {
-            if (!this.regForm.email.toLowerCase().endsWith('@gmail.com')) {
-                Swal.fire('Format Email', 'Pendaftaran pasien wajib menggunakan alamat @gmail.com aktif.', 'warning');
-                return;
-            }
+            this.errMsg = '';
+            const em = (this.regForm.email || '').trim().toLowerCase();
+            if (!em.endsWith('@gmail.com')) { this.errMsg = 'Pendaftaran pasien wajib memakai @gmail.com.'; return; }
+            if ((this.regForm.password || '').length < 8) { this.errMsg = 'Kata sandi minimal 8 karakter.'; return; }
+            if (!this.regForm.setuju_kebijakan) { this.errMsg = 'Centang persetujuan Kebijakan Privasi.'; return; }
             this.loading = true;
-            const res = await JiwaApi.post('auth/register.php', this.regForm);
-            this.loading = false;
-            if (res.success) {
-                this.handleSuccess(res.data.user, res.message, 'Akun Aktif');
-            } else {
-                Swal.fire('Pendaftaran Gagal', res.message, 'error');
-            }
+            try {
+                const res = await JiwaApi.post('auth/register.php', { ...this.regForm, email: em });
+                if (res.success && res.data?.user) this.handleSuccess(res.data.user, res.message);
+                else this.errMsg = res.message || 'Pendaftaran gagal.';
+            } finally { this.loading = false; }
+        },
+        async submitForgot() {
+            this.errMsg = ''; this.loading = true;
+            try {
+                const res = await JiwaApi.post('auth/lupa_password.php', { email: this.forgotEmail.trim().toLowerCase() });
+                if (res.success) { $store.auth.closeModal(); showToast(res.message); }
+                else this.errMsg = res.message;
+            } finally { this.loading = false; }
         }
      }">
-    <div @click.outside="$store.auth.modalOpen = false" class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
-        <div class="flex justify-between items-center pb-3 border-b border-slate-100">
-            <div class="flex gap-4 text-sm font-bold">
-                <button @click="$store.auth.tab = 'login'" :class="$store.auth.tab === 'login' ? 'text-teal-700 border-b-2 border-teal-700 pb-1' : 'text-slate-400'">Masuk</button>
-                <button @click="$store.auth.tab = 'register'" :class="$store.auth.tab === 'register' ? 'text-teal-700 border-b-2 border-teal-700 pb-1' : 'text-slate-400'">Daftar Pasien</button>
-            </div>
-            <button @click="$store.auth.modalOpen = false" class="text-slate-400 hover:text-slate-600 text-xl leading-none">&times;</button>
+    <div class="modal" role="dialog" aria-modal="true">
+        <button type="button" class="x" @click="$store.auth.closeModal()">&times;</button>
+        <h3 x-text="$store.auth.tab === 'register' ? 'Buat akun baru' : ($store.auth.tab === 'forgot' ? 'Atur ulang password' : 'Masuk dulu ya')"></h3>
+        <p class="note" x-text="$store.auth.tab === 'forgot' ? 'Kata sandi sementara akan dikirim ke Gmail terdaftar (atau minta reset manual ke Admin jika offline).' : 'Terbuka lintas usia. Cukup pakai alamat Gmail aktif tanpa dokumen klinis.'"></p>
+
+        <div class="chips" x-show="$store.auth.tab !== 'forgot'">
+            <button type="button" class="chip" :class="$store.auth.tab === 'login' ? 'on' : ''" @click="$store.auth.tab = 'login'; errMsg = ''">Masuk</button>
+            <button type="button" class="chip" :class="$store.auth.tab === 'register' ? 'on' : ''" @click="$store.auth.tab = 'register'; errMsg = ''">Daftar pasien</button>
         </div>
 
-        <form x-show="$store.auth.tab === 'login'" @submit.prevent="submitLogin()" class="mt-4 space-y-3">
-            <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Email Akun</label>
-                <input type="email" x-model="loginForm.email" required placeholder="nama@gmail.com" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+        <form x-show="$store.auth.tab === 'login'" @submit.prevent="submitLogin()">
+            <label class="lbl">Email akun</label>
+            <input type="email" x-model="loginForm.email" required placeholder="nama@gmail.com">
+            <label class="lbl">Kata sandi</label>
+            <input type="password" x-model="loginForm.password" required placeholder="Kata sandi">
+            <div style="display:flex;justify-content:flex-end;margin:-.3rem 0 .85rem">
+                <button type="button" class="small" style="color:var(--pri2);font-weight:600" @click="$store.auth.tab = 'forgot'; errMsg = ''">Lupa password?</button>
             </div>
-            <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Kata Sandi</label>
-                <input type="password" x-model="loginForm.password" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-            </div>
-            <button type="submit" :disabled="loading" class="w-full py-2.5 rounded-lg bg-teal-700 text-white text-sm font-semibold hover:bg-teal-800 transition">
-                <span x-text="loading ? 'Memproses...' : 'Masuk Sekarang'"></span>
-            </button>
+            <p x-show="errMsg" x-text="errMsg" class="small" style="color:var(--warnink);font-weight:600;margin-bottom:.7rem"></p>
+            <button type="submit" class="btn" style="width:100%" :disabled="loading" x-text="loading ? 'Memproses...' : 'Masuk sekarang'"></button>
         </form>
 
-        <form x-show="$store.auth.tab === 'register'" @submit.prevent="submitRegister()" class="mt-4 space-y-3">
-            <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap</label>
-                <input type="text" x-model="regForm.nama" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-            </div>
-            <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Alamat Gmail Aktif (@gmail.com)</label>
-                <input type="email" x-model="regForm.email" required placeholder="contoh@gmail.com" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-            </div>
-            <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Kata Sandi (Minimal 8 Karakter)</label>
-                <input type="password" x-model="regForm.password" required minlength="8" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-            </div>
-            <label class="flex items-start gap-2 text-xs text-slate-600 pt-1">
-                <input type="checkbox" x-model="regForm.setuju_kebijakan" required class="mt-0.5 rounded border-slate-300 text-teal-700">
-                <span>Saya menyetujui Kebijakan Privasi & Ketentuan Layanan non-fasyankes JiwaSapa.</span>
+        <form x-show="$store.auth.tab === 'register'" x-cloak @submit.prevent="submitRegister()">
+            <label class="lbl">Nama lengkap</label>
+            <input type="text" x-model="regForm.nama" required placeholder="Nama lengkap">
+            <label class="lbl">Alamat Gmail aktif (@gmail.com)</label>
+            <input type="email" x-model="regForm.email" required placeholder="nama@gmail.com">
+            <label class="lbl">Kata sandi (minimal 8 karakter)</label>
+            <input type="password" x-model="regForm.password" required minlength="8" placeholder="Minimal 8 karakter">
+            <label class="note" style="display:flex;gap:.5rem;align-items:flex-start;margin-bottom:.9rem;cursor:pointer">
+                <input type="checkbox" x-model="regForm.setuju_kebijakan" required style="margin-top:.25rem">
+                <span>Saya menyetujui <strong>Kebijakan Privasi &amp; Ketentuan Layanan</strong> non-fasyankes JiwaSapa.</span>
             </label>
-            <button type="submit" :disabled="loading" class="w-full py-2.5 rounded-lg bg-teal-700 text-white text-sm font-semibold hover:bg-teal-800 transition">
-                <span x-text="loading ? 'Mendaftarkan...' : 'Buat Akun Pasien'"></span>
-            </button>
+            <p x-show="errMsg" x-text="errMsg" class="small" style="color:var(--warnink);font-weight:600;margin-bottom:.7rem"></p>
+            <button type="submit" class="btn" style="width:100%" :disabled="loading" x-text="loading ? 'Mendaftarkan...' : 'Daftar & lanjutkan'"></button>
+        </form>
+
+        <form x-show="$store.auth.tab === 'forgot'" x-cloak @submit.prevent="submitForgot()">
+            <label class="lbl">Email terdaftar</label>
+            <input type="email" x-model="forgotEmail" required placeholder="nama@gmail.com">
+            <p x-show="errMsg" x-text="errMsg" class="small" style="color:var(--warnink);font-weight:600;margin-bottom:.7rem"></p>
+            <div style="display:flex;gap:.5rem;justify-content:space-between">
+                <button type="button" class="btn ghost" @click="$store.auth.tab = 'login'; errMsg = ''">Kembali</button>
+                <button type="submit" class="btn" :disabled="loading" x-text="loading ? 'Mengirim...' : 'Kirim sandi sementara'"></button>
+            </div>
         </form>
     </div>
 </div>

@@ -17,12 +17,25 @@ function getDB(): PDO
         env('DB_NAME', 'jiwasapa')
     );
 
-    $pdo = new PDO($dsn, env('DB_USER', 'root'), env('DB_PASS', ''), [
-        PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-        PDO::ATTR_EMULATE_PREPARES   => false,
-    ]);
-    $pdo->exec("SET time_zone = '+07:00'");
-
-    return $pdo;
+    try {
+        $pdo = new PDO($dsn, env('DB_USER', 'root'), env('DB_PASS', ''), [
+            PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_EMULATE_PREPARES   => false,
+        ]);
+        $pdo->exec("SET time_zone = '+07:00'");
+        return $pdo;
+    } catch (PDOException $e) {
+        if (str_contains($_SERVER['SCRIPT_NAME'] ?? '', '/api/')) {
+            http_response_code(500);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode([
+                'success' => false,
+                'message' => 'Koneksi database gagal. Periksa konfigurasi .env dan pastikan layanan MySQL aktif.',
+                'data'    => [],
+            ], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+        throw $e;
+    }
 }

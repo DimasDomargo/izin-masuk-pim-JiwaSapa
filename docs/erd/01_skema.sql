@@ -127,5 +127,7 @@ CREATE TABLE IF NOT EXISTS artikel_cache (
     ringkasan TEXT NOT NULL,
     sumber_url VARCHAR(255) NOT NULL,
     gambar_url VARCHAR(255) NULL,
-    published_at DATETIME NOT NULL
+    published_at DATETIME NOT NULL,
+    kategori VARCHAR(60) NULL,
+    isi TEXT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
