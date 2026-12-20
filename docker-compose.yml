@@ -1,0 +1,38 @@
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      # Nilai diambil dari DB_PASS di .env (dibaca otomatis oleh Compose)
+      MYSQL_ROOT_PASSWORD: ${DB_PASS:?Isi DB_PASS di file .env terlebih dahulu}
+      MYSQL_DATABASE: jiwasapa
+    # database.sql dijalankan otomatis saat volume data masih kosong (pertama kali)
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./database.sql:/docker-entrypoint-initdb.d/01-database.sql:ro
+    ports:
+      - "3307:3306"
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  web:
+    build: .
+    ports:
+      - "8080:80"
+    # Nilai lain dari .env ikut dibaca; yang di bawah 'environment' menimpanya untuk Docker
+    env_file: .env
+    environment:
+      APP_URL: http://localhost:8080
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_NAME: jiwasapa
+      DB_USER: root
+      GOOGLE_REDIRECT_URI: http://localhost:8080/api/auth/google.php
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db_data:
