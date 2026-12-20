@@ -127,11 +127,11 @@ require_once __DIR__ . '/partials/navbar.php';
                 if (tok.data.simulation_mode) {
                     this.payModal = { booking_id: res.data.booking_id, midtrans_order_id: tok.data.midtrans_order_id, total_harga: tok.data.total_harga, metode: 'QRIS (Simulasi Lokal)' };
                 } else {
-                    this.openMidtransSnap(tok.data.snap_token, tok.data.client_key, res.data.booking_id);
+                    this.openMidtransSnap(tok.data.snap_token, tok.data.client_key, res.data.booking_id, tok.data.snap_js_url);
                 }
             }, ['pasien']);
         },
-        openMidtransSnap(snapToken, clientKey, bookingId) {
+        openMidtransSnap(snapToken, clientKey, bookingId, snapJs) {
             const run = () => {
                 window.snap.pay(snapToken, {
                     onSuccess: async () => {
@@ -148,7 +148,7 @@ require_once __DIR__ . '/partials/navbar.php';
             };
             if (window.snap) { run(); return; }
             const sc = document.createElement('script');
-            sc.src = 'https://app.sandbox.midtrans.com/snap/snap.js';
+            sc.src = snapJs || 'https://app.sandbox.midtrans.com/snap/snap.js';
             sc.setAttribute('data-client-key', clientKey);
             sc.onload = run;
             document.head.appendChild(sc);

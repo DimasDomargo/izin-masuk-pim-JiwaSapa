@@ -55,7 +55,7 @@ $payload = [
     ],
 ];
 
-$ch = curl_init('https://app.sandbox.midtrans.com/snap/v1/transactions');
+$ch = curl_init(midtransSnapBase() . '/snap/v1/transactions');
 curl_setopt_array($ch, [
     CURLOPT_RETURNTRANSFER => true,
     CURLOPT_POST           => true,
@@ -82,6 +82,7 @@ if ($code >= 200 && $code < 300 && !empty($decoded['token'])) {
         'simulation_mode'   => false,
         'snap_token'        => $decoded['token'],
         'client_key'        => $clientKey,
+        'snap_js_url'       => midtransSnapBase() . '/snap/snap.js',
         'midtrans_order_id' => $row['midtrans_order_id'],
     ]);
 }

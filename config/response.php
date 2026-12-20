@@ -42,3 +42,34 @@ function requireRole(string|array $roles): array
     }
     return $user;
 }
+
+/**
+ * Menyamarkan kunci rahasia sebelum dikirim ke browser: hanya 4 karakter terakhir yang terlihat.
+ */
+function maskSecret(?string $value): ?string
+{
+    $v = trim((string) $value);
+    if ($v === '') {
+        return null;
+    }
+    return str_repeat('•', 8) . substr($v, -4);
+}
+
+/**
+ * Validasi CSRF untuk semua metode selain GET/HEAD/OPTIONS.
+ * Dijalankan otomatis saat file ini dimuat oleh setiap endpoint api/.
+ */
+function enforceCsrf(): void
+{
+    $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+    if (in_array($method, ['GET', 'HEAD', 'OPTIONS'], true)) {
+        return;
+    }
+    $expected = csrfToken();
+    $sent     = (string) ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? '');
+    if ($expected === '' || $sent === '' || !hash_equals($expected, $sent)) {
+        jsonResponse(false, 'Token keamanan tidak valid. Muat ulang halaman lalu coba lagi.', [], 403);
+    }
+}
+
+enforceCsrf();

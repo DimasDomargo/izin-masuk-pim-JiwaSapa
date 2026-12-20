@@ -13,6 +13,7 @@ require_once __DIR__ . '/partials/navbar.php';
       x-data="{
         p: null,
         passForm: { password_lama: '', password_baru: '' },
+        mt: { server: '', client: '' },
         async init() {
             const res = await JiwaApi.get('auth/profile.php');
             if (res.success) this.p = res.data.profil;
@@ -36,10 +37,13 @@ require_once __DIR__ . '/partials/navbar.php';
                 tarif_video: Number(this.p.tarif_video || 0),
                 tarif_tatap_muka: Number(this.p.tarif_tatap_muka || 0),
                 izinkan_3_jam: this.p.izinkan_3_jam ? 1 : 0,
-                alamat_praktik: this.p.alamat_praktik || ''
+                alamat_praktik: this.p.alamat_praktik || '',
+                ...(this.mt.server ? { midtrans_server_key: this.mt.server } : {}),
+                ...(this.mt.client ? { midtrans_client_key: this.mt.client } : {})
             });
             if (res.success) {
                 this.p.is_profile_complete = res.data.profil.is_profile_complete;
+                this.mt = { server: '', client: '' };
                 showToast(res.message);
             } else Swal.fire('Gagal', res.message, 'error');
         }
@@ -86,6 +90,18 @@ require_once __DIR__ . '/partials/navbar.php';
                     <input type="checkbox" x-model="p.izinkan_3_jam" :checked="p.izinkan_3_jam == 1">
                     <span>Izinkan pemesanan durasi 3 jam berurutan</span>
                 </label>
+                <details style="margin-bottom:1rem">
+                    <summary class="small" style="cursor:pointer;font-weight:600">Kredensial Midtrans Sandbox (opsional)</summary>
+                    <div style="margin-top:.6rem">
+                        <label class="lbl">Server Key</label>
+                        <input type="password" x-model="mt.server" autocomplete="off"
+                               :placeholder="p.midtrans_server_key ? p.midtrans_server_key + ' (tersimpan)' : 'SB-Mid-server-...'">
+                        <label class="lbl">Client Key</label>
+                        <input type="text" x-model="mt.client" autocomplete="off"
+                               :placeholder="p.midtrans_client_key || 'SB-Mid-client-...'">
+                        <p class="note" style="margin:.2rem 0 0">Kosongkan jika tidak ingin mengubah. Server key tidak pernah ditampilkan utuh.</p>
+                    </div>
+                </details>
                 <button type="button" class="btn" @click="savePsiProfil()">Simpan profil psikolog</button>
             </div>
         </div>

@@ -25,6 +25,8 @@ if ($method === 'GET') {
         jsonResponse(false, 'Data akun tidak ditemukan.', [], 404);
     }
     $profil['id'] = (int) $profil['id'];
+    // Server key rahasia: hanya bentuk tersamar yang dikirim ke browser. Client key bersifat publik.
+    $profil['midtrans_server_key'] = maskSecret($profil['midtrans_server_key'] ?? null);
     jsonResponse(true, 'Data profil berhasil dimuat.', ['profil' => $profil]);
 }
 

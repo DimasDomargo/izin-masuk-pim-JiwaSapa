@@ -1,14 +1,45 @@
 window.JiwaApi = {
+    /**
+     * Satu pintu untuk seluruh panggilan API.
+     * Selalu mengembalikan objek { success, message, data } — tidak pernah melempar exception,
+     * sehingga halaman cukup memeriksa res.success.
+     */
     async request(endpoint, options = {}) {
+        const csrf = (window.JIWASAPA_CONFIG && window.JIWASAPA_CONFIG.csrfToken) || '';
         const config = {
-            headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+            credentials: 'same-origin',
             ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-Token': csrf,
+                ...(options.headers || {}),
+            },
         };
         if (config.body && typeof config.body !== 'string') {
             config.body = JSON.stringify(config.body);
         }
-        const res = await fetch(`${window.APP_URL}/api/${endpoint}`, config);
-        return await res.json();
+
+        let res;
+        try {
+            res = await fetch(`${window.APP_URL}/api/${endpoint}`, config);
+        } catch (_) {
+            return { success: false, message: 'Tidak dapat terhubung ke server. Periksa koneksi Anda.', data: {} };
+        }
+
+        const text = await res.text();
+        let json = null;
+        try {
+            json = JSON.parse(text);
+        } catch (_) {
+            json = null;
+        }
+        if (!json || typeof json !== 'object') {
+            return { success: false, message: `Respons server tidak valid (HTTP ${res.status}).`, data: {} };
+        }
+        if (typeof json.success !== 'boolean') json.success = res.ok;
+        if (!json.data || typeof json.data !== 'object') json.data = {};
+        if (!json.message) json.message = json.success ? 'Berhasil.' : 'Permintaan gagal.';
+        return json;
     },
     get(endpoint) {
         return this.request(endpoint, { method: 'GET' });

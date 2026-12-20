@@ -21,7 +21,7 @@ window.jiwaMenu = role => {
   const help = ['informasi.php', 'Bantuan'];
   if (role === 'psikolog') return [['jadwal.php', 'Matriks 4 minggu'], ['jadwal.php#sesi', 'Sesi & evaluasi Gmail'], ['profil.php', 'Profil & tarif'], ['jadwal.php#pendapatan', 'Pendapatan'], ['informasi.php', 'Tiket bantuan']];
   if (role === 'admin') return [['admin.php', 'Kesehatan sistem'], ['admin.php#psikolog', 'Undangan psikolog'], ['admin.php#transaksi', 'Audit & refund'], ['admin.php#tiket', 'Tiket & anonimisasi']];
-  return [['index.php', 'Beranda'], ['katalog.php', 'Psikolog'], ...(role === 'pasien' ? [['jadwal.php', 'Jadwal saya']] : []), ['jurnal.php', 'Jurnal mood'], ['refleksi.php', 'Refleksi diri'], ['index.php#artikel', 'Artikel'], help];
+  return [['index.php', 'Beranda'], ['katalog.php', 'Psikolog'], ...(role === 'pasien' ? [['jadwal.php', 'Jadwal saya']] : []), ['jurnal.php', 'Jurnal mood'], ['refleksi.php', 'Refleksi diri'], help];
 };
 // E-Ticket & ruang sesi dibuka sebagai modal, isinya tetap halaman asli
 const EMBED = new URLSearchParams(location.search).has('embed');

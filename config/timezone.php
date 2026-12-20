@@ -13,3 +13,18 @@ if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
         'use_strict_mode' => true,
     ]);
 }
+
+/**
+ * Token CSRF per sesi. Dikirim ke klien lewat JIWASAPA_CONFIG dan wajib
+ * dikembalikan di header X-CSRF-Token pada setiap permintaan tulis ke api/.
+ */
+function csrfToken(): string
+{
+    if (session_status() !== PHP_SESSION_ACTIVE) {
+        return '';
+    }
+    if (empty($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+    return (string) $_SESSION['csrf_token'];
+}

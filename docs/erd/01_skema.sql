@@ -120,14 +120,3 @@ CREATE TABLE IF NOT EXISTS ulasan (
     CONSTRAINT fk_ulasan_pasien FOREIGN KEY (pasien_id) REFERENCES users(id) ON DELETE RESTRICT,
     CONSTRAINT fk_ulasan_psikolog FOREIGN KEY (psikolog_id) REFERENCES users(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE IF NOT EXISTS artikel_cache (
-    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    judul VARCHAR(255) NOT NULL,
-    ringkasan TEXT NOT NULL,
-    sumber_url VARCHAR(255) NOT NULL,
-    gambar_url VARCHAR(255) NULL,
-    published_at DATETIME NOT NULL,
-    kategori VARCHAR(60) NULL,
-    isi TEXT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

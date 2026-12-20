@@ -69,6 +69,17 @@ require_once __DIR__ . '/partials/navbar.php';
             if (res.success) { showToast(res.message); await this.loadAll(); }
             else Swal.fire('Gagal', res.message, 'error');
         },
+        async closeTicket(tk) {
+            const cf = await jiwaConfirm({
+                title: 'Tutup tiket ini?',
+                text: 'Tiket ditandai selesai. Pengguna tetap dapat melihat riwayat tiketnya.',
+                confirmText: 'Ya, tutup'
+            });
+            if (!cf.isConfirmed) return;
+            const res = await JiwaApi.post('tiket/index.php', { tiket_id: tk.id, aksi: 'tutup' });
+            if (res.success) { showToast(res.message); await this.loadAll(); }
+            else Swal.fire('Gagal', res.message, 'error');
+        },
         async replyTicket(tk) {
             const txt = (this.replyDraft[tk.id] || '').trim();
             if (!txt) { showToast('Tulis isi balasan dulu.'); return; }
@@ -179,6 +190,7 @@ require_once __DIR__ . '/partials/navbar.php';
                     <input type="text" x-model="replyDraft[tk.id]" placeholder="Tulis balasan admin..." style="margin:0">
                     <button type="button" class="btn sm" @click="replyTicket(tk)">Balas</button>
                 </div>
+                <button type="button" x-show="tk.status !== 'closed'" class="btn ghost sm" style="margin-top:.5rem" @click="closeTicket(tk)">Tutup tiket</button>
             </div>
         </template>
     </div>

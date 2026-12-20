@@ -4,6 +4,22 @@ declare(strict_types=1);
 require_once __DIR__ . '/database.php';
 require_once __DIR__ . '/mailer.php';
 
+/** Basis URL Snap (halaman pembayaran & snap.js). Sandbox kecuali MIDTRANS_IS_PRODUCTION=true. */
+function midtransSnapBase(): string
+{
+    return strtolower(env('MIDTRANS_IS_PRODUCTION', 'false')) === 'true'
+        ? 'https://app.midtrans.com'
+        : 'https://app.sandbox.midtrans.com';
+}
+
+/** Basis URL Core API (cek status transaksi). */
+function midtransApiBase(): string
+{
+    return strtolower(env('MIDTRANS_IS_PRODUCTION', 'false')) === 'true'
+        ? 'https://api.midtrans.com'
+        : 'https://api.sandbox.midtrans.com';
+}
+
 function pushNotif(PDO $pdo, int $userId, string $judul, string $pesan, ?string $tautan = null): void
 {
     $cleanLink = $tautan !== null ? ltrim($tautan, '/') : null;

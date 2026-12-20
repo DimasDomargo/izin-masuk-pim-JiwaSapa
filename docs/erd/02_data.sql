@@ -155,14 +155,3 @@ INSERT INTO ulasan (id, booking_id, pasien_id, psikolog_id, rating, komentar, cr
 (3, 3, 10, 3, 4, 'Sesi tatap muka 2 jam terasa sangat efektif, ruang praktik nyaman dan solutif.',                  '2026-11-04 16:00:00'),
 (4, 4, 11, 3, 5, 'Sangat terbantu memetakan akar masalah kelelahan mental yang saya alami beberapa bulan terakhir.', '2026-11-06 16:30:00'),
 (5, 5, 8,  4, 4, NULL,                                                                                              '2026-11-10 18:00:00');
-
--- ----------------------------------------------------------------------------
--- 10. Tabel artikel_cache (6 baris artikel edukasi; 2 baris memiliki gambar_url = NULL)
--- ----------------------------------------------------------------------------
-INSERT INTO artikel_cache (id, judul, ringkasan, sumber_url, gambar_url, published_at) VALUES
-(1, 'Mengenali Tanda Burnout Akademik pada Mahasiswa',        'Panduan praktis membedakan kelelahan biasa dengan gejala burnout serta langkah pemulihannya.',         'https://kemkes.go.id/artikel/burnout-akademik',   'https://cdn.jiwasapa.id/art1.jpg', '2026-10-15 08:00:00'),
-(2, 'Teknik Grounding 5-4-3-2-1 untuk Meredakan Panik',      'Latihan sensorik sederhana yang dapat dilakukan di mana saja saat serangan cemas mendadak muncul.',   'https://kemkes.go.id/artikel/teknik-grounding',   'https://cdn.jiwasapa.id/art2.jpg', '2026-10-22 09:30:00'),
-(3, 'Pentingnya Menjaga Kualitas Tidur bagi Kesehatan Mental', 'Hubungan antara ritme sirkadian, pola tidur teratur, dan kestabilan regulasi emosi harian.',          'https://kemkes.go.id/artikel/kualitas-tidur',     NULL,                               '2026-11-01 10:00:00'),
-(4, 'Manfaat Menulis Jurnal Harian (Expressive Writing)',     'Menuliskan perasaan secara rutin terbukti membantu mengurai stres dan meningkatkan kesadaran diri.',   'https://kemkes.go.id/artikel/jurnal-harian',      'https://cdn.jiwasapa.id/art4.jpg', '2026-11-12 11:15:00'),
-(5, 'Membangun Batasan Sehat (Healthy Boundaries) di Kampus', 'Cara berkomunikasi secara asertif agar terhindar dari kelelahan emosional dalam relasi sosial.',       'https://kemkes.go.id/artikel/healthy-boundaries', 'https://cdn.jiwasapa.id/art5.jpg', '2026-11-20 13:45:00'),
-(6, 'Kapan Waktu yang Tepat Berkonsultasi ke Psikolog?',     'Mengenal indikator kapan seseorang membutuhkan pendampingan profesional tanpa menunggu kondisi berat.', 'https://kemkes.go.id/artikel/konsultasi-psikolog', NULL,                               '2026-11-28 14:00:00');

@@ -17,6 +17,7 @@ $jiwaConfig = [
     'serverTimeWib' => date('H:i', $nowTs),
     'serverDateLbl' => $tglWibLabel,
     'apiBase'       => $appUrl . '/api',
+    'csrfToken'     => csrfToken(),
 ];
 ?>
 <!DOCTYPE html>

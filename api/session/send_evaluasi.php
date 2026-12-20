@@ -43,7 +43,4 @@ if (!$mailRes['sent']) {
 $pdo->prepare('UPDATE booking SET evaluasi_terkirim = 1 WHERE id = ?')->execute([$bookingId]);
 pushNotif($pdo, (int) $b['pasien_id'], 'Evaluasi Pasca-Sesi Dikirim', "Psikolog {$psi['nama']} telah mengirimkan ringkasan evaluasi sesi {$b['kode_booking']} ke alamat Gmail Anda.", 'public/jadwal.php');
 
-$msg = $mailRes['sent']
-    ? 'Evaluasi berhasil dikirim ke Gmail pasien (tanpa disimpan ke database).'
-    : 'Status evaluasi ditandai terkirim (SMTP mode offline: ' . $mailRes['error'] . ').';
-jsonResponse(true, $msg);
+jsonResponse(true, 'Evaluasi berhasil dikirim ke Gmail pasien (tanpa disimpan ke database).');

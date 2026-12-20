@@ -50,6 +50,7 @@ try {
         $profil['tarif_tatap_muka']    = (int) $profil['tarif_tatap_muka'];
         $profil['izinkan_3_jam']       = (int) $profil['izinkan_3_jam'];
         $profil['is_profile_complete'] = (int) $profil['is_profile_complete'];
+        $profil['midtrans_server_key'] = maskSecret($profil['midtrans_server_key'] ?? null);
 
         jsonResponse(true, 'Profil psikolog berhasil dimuat.', ['profil' => $profil]);
     }
@@ -66,6 +67,10 @@ try {
     $midtransServerKey = array_key_exists('midtrans_server_key', $input)
         ? trim((string) $input['midtrans_server_key'])
         : null;
+    // Nilai tersamar (diawali •) berarti tidak diubah; jangan timpa kunci asli dengan bentuk masking
+    if ($midtransServerKey !== null && str_starts_with($midtransServerKey, '•')) {
+        $midtransServerKey = null;
+    }
     $midtransClientKey = array_key_exists('midtrans_client_key', $input)
         ? trim((string) $input['midtrans_client_key'])
         : null;

@@ -9,7 +9,6 @@
                     <a href="<?= $appUrl ?>/public/katalog.php">💬 Chat psikolog</a>
                     <a href="<?= $appUrl ?>/public/refleksi.php">🌱 Refleksi diri</a>
                     <a href="<?= $appUrl ?>/public/jurnal.php">🫙 Jurnal mood</a>
-                    <a href="<?= $appUrl ?>/public/index.php#artikel">📖 Artikel</a>
                 </div>
                 <div class="fbanner">
                     <p>Capek hari ini?<br>Cerita yuk, pelan-pelan aja.</p>
@@ -29,7 +28,6 @@
             <div class="fcol">
                 <h3>Bantuan</h3>
                 <a href="<?= $appUrl ?>/public/informasi.php">Pusat bantuan &amp; Kebijakan</a>
-                <a href="<?= $appUrl ?>/public/index.php#artikel">Artikel psikoedukasi</a>
                 <span class="tag warn" style="margin-top:.6rem">Darurat: 119 ext. 8 / 112</span>
             </div>
         </div>

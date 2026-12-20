@@ -26,6 +26,17 @@ if ($method === 'GET') {
 
 if ($method === 'POST') {
     $input = getJsonInput();
+    if ($user['role'] === 'admin' && !empty($input['tiket_id']) && ($input['aksi'] ?? '') === 'tutup') {
+        $tiketId = (int) $input['tiket_id'];
+        $cekTutup = $pdo->prepare('SELECT id FROM tiket_bantuan WHERE id = ? LIMIT 1');
+        $cekTutup->execute([$tiketId]);
+        if (!$cekTutup->fetch()) {
+            jsonResponse(false, 'Tiket tidak ditemukan.', [], 404);
+        }
+        $pdo->prepare("UPDATE tiket_bantuan SET status = 'closed' WHERE id = ?")->execute([$tiketId]);
+        jsonResponse(true, 'Tiket ditutup.');
+    }
+
     if ($user['role'] === 'admin' && !empty($input['tiket_id'])) {
         $tiketId = (int) $input['tiket_id'];
         $balasan = trim((string) ($input['balasan_admin'] ?? ''));

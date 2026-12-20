@@ -25,7 +25,7 @@ if ($row['status'] === 'paid') {
 }
 
 $serverKey = trim((string) ($row['midtrans_server_key'] ?: env('MIDTRANS_SERVER_KEY')));
-$ch = curl_init('https://api.sandbox.midtrans.com/v2/' . urlencode($row['midtrans_order_id']) . '/status');
+$ch = curl_init(midtransApiBase() . '/v2/' . urlencode($row['midtrans_order_id']) . '/status');
 curl_setopt_array($ch, [
     CURLOPT_RETURNTRANSFER => true,
     CURLOPT_TIMEOUT        => 10,

@@ -58,75 +58,12 @@ function ensureEnvAccounts(?PDO $pdo = null): void
     }
 }
 
-function getDefaultArticles(): array
-{
-    return [
-        [
-            'judul'        => 'Mengenali Tanda Burnout Akademik pada Mahasiswa',
-            'ringkasan'    => 'Panduan praktis membedakan kelelahan biasa dengan gejala burnout serta langkah pemulihannya.',
-            'sumber_url'   => 'https://ayosehat.kemkes.go.id/',
-            'gambar_url'   => null,
-            'published_at' => '2026-10-15 08:00:00',
-        ],
-        [
-            'judul'        => 'Teknik Grounding 5-4-3-2-1 untuk Meredakan Panik',
-            'ringkasan'    => 'Latihan sensorik sederhana yang dapat dilakukan di mana saja saat serangan cemas mendadak muncul.',
-            'sumber_url'   => 'https://ayosehat.kemkes.go.id/',
-            'gambar_url'   => null,
-            'published_at' => '2026-10-22 09:30:00',
-        ],
-        [
-            'judul'        => 'Pentingnya Menjaga Kualitas Tidur bagi Kesehatan Mental',
-            'ringkasan'    => 'Hubungan antara ritme sirkadian, pola tidur teratur, dan kestabilan regulasi emosi harian.',
-            'sumber_url'   => 'https://ayosehat.kemkes.go.id/',
-            'gambar_url'   => null,
-            'published_at' => '2026-11-01 10:00:00',
-        ],
-        [
-            'judul'        => 'Manfaat Menulis Jurnal Harian (Expressive Writing)',
-            'ringkasan'    => 'Menuliskan perasaan secara rutin terbukti membantu mengurai stres dan meningkatkan kesadaran diri.',
-            'sumber_url'   => 'https://ayosehat.kemkes.go.id/',
-            'gambar_url'   => null,
-            'published_at' => '2026-11-12 11:15:00',
-        ],
-        [
-            'judul'        => 'Membangun Batasan Sehat (Healthy Boundaries) di Kampus & Kerja',
-            'ringkasan'    => 'Cara berkomunikasi secara asertif agar terhindar dari kelelahan emosional dalam relasi sosial.',
-            'sumber_url'   => 'https://ayosehat.kemkes.go.id/',
-            'gambar_url'   => null,
-            'published_at' => '2026-11-20 13:45:00',
-        ],
-        [
-            'judul'        => 'Kapan Waktu yang Tepat Berkonsultasi ke Psikolog?',
-            'ringkasan'    => 'Mengenal indikator kapan seseorang membutuhkan pendampingan profesional tanpa menunggu kondisi berat.',
-            'sumber_url'   => 'https://ayosehat.kemkes.go.id/',
-            'gambar_url'   => null,
-            'published_at' => '2026-11-28 14:00:00',
-        ],
-    ];
-}
-
-function ensureDefaultArticles(PDO $pdo): void
-{
-    $count = (int) $pdo->query('SELECT COUNT(*) FROM artikel_cache')->fetchColumn();
-    if ($count > 0) {
-        return;
-    }
-
-    $stmt = $pdo->prepare('INSERT INTO artikel_cache (judul, ringkasan, sumber_url, gambar_url, published_at) VALUES (?, ?, ?, ?, ?)');
-    foreach (getDefaultArticles() as $art) {
-        $stmt->execute([
-            $art['judul'],
-            $art['ringkasan'],
-            $art['sumber_url'],
-            $art['gambar_url'],
-            $art['published_at'],
-        ]);
-    }
-}
-
 function ensureDefaultPsikolog(PDO $pdo): void
 {
+    // Auto-seed hanya untuk pengembangan; matikan dengan APP_AUTO_SEED=false di .env
+    if (strtolower(env('APP_AUTO_SEED', 'true')) !== 'true') {
+        return;
+    }
     $count = (int) $pdo->query("
         SELECT COUNT(*)
         FROM users u

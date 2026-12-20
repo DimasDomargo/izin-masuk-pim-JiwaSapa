@@ -70,28 +70,5 @@ require_once __DIR__ . '/partials/navbar.php';
         </div>
     </div>
 
-    <div class="sec" id="artikel" x-data="{ items: [], baca: null, loading: true, async init() { try { const r = await JiwaApi.get('artikel/list.php'); if (r.success) this.items = r.data.artikel || []; } finally { this.loading = false; } } }">
-        <h2>Bacaan psikoedukasi</h2>
-        <p class="note">Artikel kesehatan mental untuk menemani waktu jedamu.</p>
-        <p x-show="loading" class="small">Memuat artikel...</p>
-        <template x-teleport="body"><div class="ov" :class="baca && 'on'" x-show="baca" x-cloak @click.self="baca = null"><div class="modal">
-            <span class="tag" x-text="baca?.kategori"></span><h3 x-text="baca?.judul"></h3><p style="line-height:1.75" x-text="baca?.isi"></p>
-            <button type="button" class="btn ghost sm" @click="baca = null">Tutup bacaan</button>
-        </div></div></template>
-        <div class="grid" x-show="!loading && items.length > 0" x-cloak>
-            <template x-for="(art, idx) in items" :key="art.id">
-                <div class="card hv" style="display:flex;flex-direction:column;justify-content:space-between">
-                    <div>
-                        <div :style="'height:8px;border-radius:9px;margin-bottom:1rem;background:' + ['#1f7a83','#d97757','#3c7a6e'][idx % 3]"></div>
-                        <span class="tag" x-show="art.kategori" x-text="art.kategori"></span>
-                        <h3 x-text="art.judul"></h3>
-                        <p class="note" x-text="art.ringkasan"></p>
-                    </div>
-                    <button type="button" x-show="art.isi" @click="baca = art" class="btn ghost sm" style="align-self:flex-start">Baca lengkap</button>
-                    <a x-show="!art.isi && art.sumber_url" :href="art.sumber_url" target="_blank" rel="noopener noreferrer" class="btn ghost sm" style="align-self:flex-start">Baca sumber &rarr;</a>
-                </div>
-            </template>
-        </div>
-    </div>
 </main>
 <?php require_once __DIR__ . '/partials/footer.php'; ?>
