@@ -1,0 +1,18 @@
+# Proteksi direktori & berkas sensitif (berlaku di Apache Docker maupun XAMPP)
+Options -Indexes
+
+# Blokir berkas tersembunyi (.env, .git, .htaccess, dll.)
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
+# Blokir berkas internal (SQL, Markdown, skrip PowerShell/Shell, konfigurasi Docker)
+<FilesMatch "(?i)(^Dockerfile$|^docker-compose.*\.ya?ml$|^composer\.(json|lock)$|\.(sql|md|ps1|sh|log|ini|ya?ml|drawio|bak)$)">
+    Require all denied
+</FilesMatch>
+
+# Blokir akses HTTP ke folder internal aplikasi
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(\.(?!well-known)|config|libs|docs|tests|docker|scripts|backups|public/partials)(/|$) - [F,L,NC]
+</IfModule>

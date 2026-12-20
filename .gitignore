@@ -1,5 +1,6 @@
 .env
 assets/uploads/*
 !assets/uploads/.gitkeep
+backups/
 .DS_Store
 Thumbs.db

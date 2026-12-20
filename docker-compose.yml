@@ -1,52 +1,75 @@
 services:
   db:
     image: mysql:8.0
+    restart: unless-stopped
     environment:
+      TZ: Asia/Jakarta
       # Nilai diambil dari DB_PASS di .env (dibaca otomatis oleh Compose)
       MYSQL_ROOT_PASSWORD: ${DB_PASS:?Isi DB_PASS di file .env terlebih dahulu}
       MYSQL_DATABASE: jiwasapa
+      # User khusus aplikasi (least-privilege, hanya akses ke database jiwasapa)
+      MYSQL_USER: ${DB_APP_USER:-jiwasapa_app}
+      MYSQL_PASSWORD: ${DB_PASS:?Isi DB_PASS di file .env terlebih dahulu}
     # database.sql dijalankan otomatis saat volume data masih kosong (pertama kali)
     volumes:
       - db_data:/var/lib/mysql
       - ./database.sql:/docker-entrypoint-initdb.d/01-database.sql:ro
+    # Default dibatasi ke 127.0.0.1 agar port MySQL tidak terbuka ke WiFi/LAN luar
     ports:
-      - "3308:3306"
+      - "${DB_BIND_IP:-127.0.0.1}:3308:3306"
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_ROOT_PASSWORD\" mysqladmin ping -h 127.0.0.1 -uroot --silent"]
       interval: 5s
       timeout: 3s
       retries: 20
 
   web:
     build: .
+    restart: unless-stopped
+    # Default 0.0.0.0 agar rekan satu LAN/hotspot bisa uji aplikasi; set WEB_BIND_IP=127.0.0.1 di .env jika di WiFi umum
     ports:
-      - "8080:80"
+      - "${WEB_BIND_IP:-0.0.0.0}:8080:80"
     # Nilai lain dari .env ikut dibaca; yang di bawah 'environment' menimpanya untuk Docker
     env_file: .env
     environment:
-      APP_URL: http://localhost:8080
+      TZ: Asia/Jakarta
+      APP_URL: ${DOCKER_APP_URL:-http://localhost:8080}
       DB_HOST: db
       DB_PORT: "3306"
       DB_NAME: jiwasapa
-      DB_USER: root
-      GOOGLE_REDIRECT_URI: http://localhost:8080/api/auth/google.php
+      DB_USER: ${DB_APP_USER:-jiwasapa_app}
+      GOOGLE_REDIRECT_URI: ${DOCKER_APP_URL:-http://localhost:8080}/api/auth/google.php
     # Kode aplikasi di-mount dari folder project (volume bind), sehingga perubahan langsung terlihat
     volumes:
       - ./:/var/www/html
     depends_on:
       db:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1/public/index.php >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
 
   phpmyadmin:
     image: phpmyadmin:5
+    restart: unless-stopped
     environment:
+      TZ: Asia/Jakarta
       PMA_HOST: db
       PMA_PORT: "3306"
+      UPLOAD_LIMIT: 32M
+    # Default dibatasi ke 127.0.0.1 agar phpMyAdmin tidak terbuka ke jaringan luar
     ports:
-      - "8081:80"
+      - "${PMA_BIND_IP:-127.0.0.1}:8081:80"
     depends_on:
       db:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1/ >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
 
 volumes:
   db_data:

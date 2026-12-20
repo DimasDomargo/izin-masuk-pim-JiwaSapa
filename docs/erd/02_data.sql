@@ -30,15 +30,17 @@ INSERT INTO users (id, nama, email, password_hash, role, is_active, created_at) 
 -- ----------------------------------------------------------------------------
 -- 2. Tabel profil_psikolog (6 baris)
 --    - id 5 hanya melayani sesi daring (alamat_praktik = NULL, tarif_tatap_muka = 0).
---    - id 7 baru dibuat admin sehingga bio, alamat, & key Midtrans masih NULL.
+--    - id 7 baru dibuat admin sehingga bio & alamat masih NULL (is_profile_complete = 0).
+--    - midtrans_server_key & midtrans_client_key dikosongkan (NULL) di seed agar tidak
+--      menyimpan kunci di git; aplikasi otomatis memakai fallback MIDTRANS_SERVER_KEY dari .env.
 -- ----------------------------------------------------------------------------
 INSERT INTO profil_psikolog (psikolog_id, spesialisasi, bio, tarif_chat, tarif_audio, tarif_video, tarif_tatap_muka, izinkan_3_jam, alamat_praktik, midtrans_server_key, midtrans_client_key, is_profile_complete) VALUES
-(2, 'Kecemasan & Stres Akademik',    'Psikolog klinis dewasa berpengalaman 7 tahun menangani kecemasan dan burnout mahasiswa.', 90000,  120000, 150000, 220000, 0, 'Jl. Kaliurang Km 10, Ngaglik, Sleman',   'SB-Mid-server-rina02',  'SB-Mid-client-rina02',  1),
-(3, 'Depresi & Trauma Keluarga',     'Fokus pada pemulihan trauma emosional, regulasi emosi, dan konseling relasi keluarga.',   110000, 150000, 200000, 275000, 1, 'Jl. Gejayan No. 18, Depok, Sleman',      'SB-Mid-server-bagas03', 'SB-Mid-client-bagas03', 1),
-(4, 'Pengembangan Diri & Karier',    'Membantu perencanaan karier, kepercayaan diri, dan manajemen tekanan dunia kerja.',      100000, 135000, 175000, 250000, 1, 'Jl. Magelang Km 5, Mlati, Sleman',       'SB-Mid-server-citra04', 'SB-Mid-client-citra04', 1),
-(5, 'Konseling Remaja & Relasi',     'Pendekatan Cognitive Behavioral Therapy (CBT) khusus layanan konseling daring.',         80000,  100000, 125000, 0,      0, NULL,                                     'SB-Mid-server-dimas05', 'SB-Mid-client-dimas05', 1),
-(6, 'Mindfulness & Manajemen Emosi', 'Pendampingan pengelolaan overthinking, gangguan tidur, dan kesejahteraan mental.',       85000,  110000, 140000, 200000, 0, 'Jl. Parangtritis No. 45, Sewon, Bantul', 'SB-Mid-server-maya06',  'SB-Mid-client-maya06',  1),
-(7, 'Psikologi Klinis Umum',         NULL,                                                                                       75000,  95000,  120000, 180000, 0, NULL,                                     NULL,                    NULL,                    0);
+(2, 'Kecemasan & Stres Akademik',    'Psikolog klinis dewasa berpengalaman 7 tahun menangani kecemasan dan burnout mahasiswa.', 90000,  120000, 150000, 220000, 0, 'Jl. Kaliurang Km 10, Ngaglik, Sleman',   NULL, NULL, 1),
+(3, 'Depresi & Trauma Keluarga',     'Fokus pada pemulihan trauma emosional, regulasi emosi, dan konseling relasi keluarga.',   110000, 150000, 200000, 275000, 1, 'Jl. Gejayan No. 18, Depok, Sleman',      NULL, NULL, 1),
+(4, 'Pengembangan Diri & Karier',    'Membantu perencanaan karier, kepercayaan diri, dan manajemen tekanan dunia kerja.',      100000, 135000, 175000, 250000, 1, 'Jl. Magelang Km 5, Mlati, Sleman',       NULL, NULL, 1),
+(5, 'Konseling Remaja & Relasi',     'Pendekatan Cognitive Behavioral Therapy (CBT) khusus layanan konseling daring.',         80000,  100000, 125000, 0,      0, NULL,                                     NULL, NULL, 1),
+(6, 'Mindfulness & Manajemen Emosi', 'Pendampingan pengelolaan overthinking, gangguan tidur, dan kesejahteraan mental.',       85000,  110000, 140000, 200000, 0, 'Jl. Parangtritis No. 45, Sewon, Bantul', NULL, NULL, 1),
+(7, 'Psikologi Klinis Umum',         NULL,                                                                                       75000,  95000,  120000, 180000, 0, NULL,                                     NULL, NULL, 0);
 
 -- ----------------------------------------------------------------------------
 -- 3. Tabel booking (12 baris transaksi konsultasi)
