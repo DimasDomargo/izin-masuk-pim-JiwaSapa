@@ -33,7 +33,12 @@ loadEnv(__DIR__ . '/../.env');
 
 function env(string $key, string $default = ''): string
 {
-    return isset($_ENV[$key]) ? (string) $_ENV[$key] : $default;
+    // Prioritas: file .env (sudah ada di $_ENV), lalu variabel environment sistem/Docker (getenv)
+    if (isset($_ENV[$key])) {
+        return (string) $_ENV[$key];
+    }
+    $fromSystem = getenv($key);
+    return $fromSystem !== false ? (string) $fromSystem : $default;
 }
 
 function updateEnvValue(string $key, string $newValue): bool
