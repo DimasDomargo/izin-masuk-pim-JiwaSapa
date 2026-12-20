@@ -8,6 +8,7 @@ declare(strict_types=1);
  * Endpoint ini menghasilkan redirect, bukan JSON. Semua kegagalan kembali ke beranda dengan ?auth_error=...
  */
 require_once __DIR__ . '/../../config/database.php';
+require_once __DIR__ . '/../../config/http.php';
 require_once __DIR__ . '/bootstrap.php';
 
 function googleBackWithError(string $code): never
@@ -22,29 +23,21 @@ function googleRedirectUri(): string
     return $configured !== '' ? $configured : rtrim(env('APP_URL', 'http://localhost/jiwasapa'), '/') . '/api/auth/google.php';
 }
 
-/** HTTP JSON sederhana untuk berbicara dengan endpoint Google. */
+/** Permintaan ke endpoint Google; hasil JSON dikembalikan sebagai array. */
 function googleHttp(string $method, string $url, array $fields = [], ?string $bearer = null): array
 {
-    $ch = curl_init($url);
     $headers = ['Accept: application/json'];
     if ($bearer !== null) {
         $headers[] = 'Authorization: Bearer ' . $bearer;
     }
-    $opts = [
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_TIMEOUT        => 10,
-        CURLOPT_HTTPHEADER     => $headers,
-    ];
+    $body = null;
     if ($method === 'POST') {
-        $opts[CURLOPT_POST] = true;
-        $opts[CURLOPT_POSTFIELDS] = http_build_query($fields);
+        $headers[] = 'Content-Type: application/x-www-form-urlencoded';
+        $body = http_build_query($fields);
     }
-    curl_setopt_array($ch, $opts);
-    $raw  = curl_exec($ch);
-    $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
-    $data = json_decode((string) $raw, true);
-    return ['status' => $code, 'data' => is_array($data) ? $data : []];
+    $res  = httpRequest($method, $url, $body, $headers);
+    $data = json_decode($res['body'], true);
+    return ['status' => $res['status'], 'data' => is_array($data) ? $data : []];
 }
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET') {

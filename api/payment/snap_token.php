@@ -55,28 +55,18 @@ $payload = [
     ],
 ];
 
-$ch = curl_init(midtransSnapBase() . '/snap/v1/transactions');
-curl_setopt_array($ch, [
-    CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_POST           => true,
-    CURLOPT_TIMEOUT        => 10,
-    CURLOPT_HTTPHEADER     => [
-        'Content-Type: application/json',
-        'Accept: application/json',
-        'Authorization: Basic ' . base64_encode($serverKey . ':'),
-    ],
-    CURLOPT_POSTFIELDS => json_encode($payload),
+$res = httpRequest('POST', midtransSnapBase() . '/snap/v1/transactions', json_encode($payload), [
+    'Content-Type: application/json',
+    'Accept: application/json',
+    'Authorization: Basic ' . base64_encode($serverKey . ':'),
 ]);
-$resRaw  = curl_exec($ch);
-$curlErr = curl_error($ch);
-$code    = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-curl_close($ch);
+$code = $res['status'];
 
-if ($resRaw === false) {
-    jsonResponse(false, 'Gagal terhubung ke Midtrans Sandbox: ' . $curlErr, [], 502);
+if ($res['error'] !== null && $res['body'] === '') {
+    jsonResponse(false, 'Gagal terhubung ke Midtrans Sandbox: ' . $res['error'], [], 502);
 }
 
-$decoded = json_decode($resRaw, true);
+$decoded = json_decode($res['body'], true);
 if ($code >= 200 && $code < 300 && !empty($decoded['token'])) {
     jsonResponse(true, 'Snap Token Midtrans Sandbox siap.', [
         'simulation_mode'   => false,

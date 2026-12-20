@@ -25,18 +25,11 @@ if ($row['status'] === 'paid') {
 }
 
 $serverKey = trim((string) ($row['midtrans_server_key'] ?: env('MIDTRANS_SERVER_KEY')));
-$ch = curl_init(midtransApiBase() . '/v2/' . urlencode($row['midtrans_order_id']) . '/status');
-curl_setopt_array($ch, [
-    CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_TIMEOUT        => 10,
-    CURLOPT_HTTPHEADER     => [
-        'Accept: application/json',
-        'Authorization: Basic ' . base64_encode($serverKey . ':'),
-    ],
+$res  = httpRequest('GET', midtransApiBase() . '/v2/' . urlencode($row['midtrans_order_id']) . '/status', null, [
+    'Accept: application/json',
+    'Authorization: Basic ' . base64_encode($serverKey . ':'),
 ]);
-$raw = curl_exec($ch);
-curl_close($ch);
-$data = json_decode((string) $raw, true);
+$data = json_decode($res['body'], true);
 
 $txStatus = (string) ($data['transaction_status'] ?? '');
 if (in_array($txStatus, ['settlement', 'capture'], true)) {

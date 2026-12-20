@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/database.php';
 require_once __DIR__ . '/mailer.php';
+require_once __DIR__ . '/http.php';
 
 /** Basis URL Snap (halaman pembayaran & snap.js). Sandbox kecuali MIDTRANS_IS_PRODUCTION=true. */
 function midtransSnapBase(): string
