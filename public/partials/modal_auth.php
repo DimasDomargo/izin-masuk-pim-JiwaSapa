@@ -83,6 +83,17 @@
             <button type="submit" class="btn" style="width:100%" :disabled="loading" x-text="loading ? 'Mendaftarkan...' : 'Daftar & lanjutkan'"></button>
         </form>
 
+        <div x-show="$store.auth.tab !== 'forgot'" style="margin-top:1rem">
+            <div class="small" style="display:flex;align-items:center;gap:.6rem;margin-bottom:.7rem">
+                <span style="flex:1;height:1px;background:var(--line)"></span>atau<span style="flex:1;height:1px;background:var(--line)"></span>
+            </div>
+            <a :href="window.APP_URL + '/api/auth/google.php'" class="btn ghost" style="width:100%;display:flex;justify-content:center;align-items:center;gap:.55rem;text-decoration:none">
+                <span style="display:inline-flex;width:20px;height:20px;border-radius:99px;background:#fff;color:#4285F4;font-weight:800;align-items:center;justify-content:center;font-size:.8rem">G</span>
+                <span x-text="$store.auth.tab === 'register' ? 'Daftar dengan Google' : 'Continue with Google'"></span>
+            </a>
+            <p class="small" x-show="$store.auth.tab === 'register'" style="margin:.5rem 0 0;text-align:center">Dengan mendaftar, Anda menyetujui Kebijakan Privasi JiwaSapa.</p>
+        </div>
+
         <form x-show="$store.auth.tab === 'forgot'" x-cloak @submit.prevent="submitForgot()">
             <label class="lbl">Email terdaftar</label>
             <input type="email" x-model="forgotEmail" required placeholder="nama@gmail.com">

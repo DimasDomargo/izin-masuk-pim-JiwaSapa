@@ -17,6 +17,24 @@ window.jiwaConfirm = ({ title, text, html, danger, confirmText, ...rest }) => Sw
 });
 document.addEventListener('DOMContentLoaded', () => window.lucide && lucide.createIcons());
 
+// Pesan gagal dari alur Login Google (api/auth/google.php)
+document.addEventListener('DOMContentLoaded', () => {
+  const code = new URLSearchParams(location.search).get('auth_error');
+  if (!code) return;
+  const pesan = {
+    google_belum_dikonfigurasi: 'Login Google belum dikonfigurasi di server.',
+    google_dibatalkan: 'Login Google dibatalkan.',
+    google_state_tidak_valid: 'Sesi login Google kedaluwarsa. Silakan coba lagi.',
+    google_gagal_token: 'Gagal memverifikasi akun Google. Silakan coba lagi.',
+    google_email_belum_terverifikasi: 'Email Google belum terverifikasi.',
+    google_gmail_saja: 'Pendaftaran baru hanya untuk alamat @gmail.com.',
+    akun_nonaktif: 'Akun dinonaktifkan atau telah dianonimkan.',
+    metode_tidak_valid: 'Permintaan login tidak valid.',
+  }[code] || 'Login gagal. Silakan coba lagi.';
+  setTimeout(() => window.showToast && window.showToast(pesan), 400);
+  history.replaceState(null, '', location.pathname + location.hash);
+});
+
 window.jiwaMenu = role => {
   const help = ['informasi.php', 'Bantuan'];
   if (role === 'psikolog') return [['jadwal.php', 'Matriks 4 minggu'], ['jadwal.php#sesi', 'Sesi & evaluasi Gmail'], ['profil.php', 'Profil & tarif'], ['jadwal.php#pendapatan', 'Pendapatan'], ['informasi.php', 'Tiket bantuan']];
