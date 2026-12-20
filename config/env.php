@@ -24,6 +24,10 @@ function loadEnv(string $path): void
         ) {
             $val = substr($val, 1, -1);
         }
+        // Variabel environment sistem (mis. dari Docker) tidak ditimpa oleh file .env
+        if (getenv($key) !== false) {
+            continue;
+        }
         $_ENV[$key] = $val;
         putenv("$key=$val");
     }
@@ -33,12 +37,12 @@ loadEnv(__DIR__ . '/../.env');
 
 function env(string $key, string $default = ''): string
 {
-    // Prioritas: file .env (sudah ada di $_ENV), lalu variabel environment sistem/Docker (getenv)
-    if (isset($_ENV[$key])) {
-        return (string) $_ENV[$key];
-    }
+    // Prioritas: variabel environment sistem (Docker), lalu nilai dari file .env
     $fromSystem = getenv($key);
-    return $fromSystem !== false ? (string) $fromSystem : $default;
+    if ($fromSystem !== false) {
+        return (string) $fromSystem;
+    }
+    return isset($_ENV[$key]) ? (string) $_ENV[$key] : $default;
 }
 
 function updateEnvValue(string $key, string $newValue): bool
