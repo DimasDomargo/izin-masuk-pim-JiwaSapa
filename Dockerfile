@@ -1,8 +1,8 @@
 FROM php:8.4-apache
 
-# Ekstensi yang dipakai aplikasi: PDO MySQL (database), mbstring (teks UTF-8).
-# cURL dan OpenSSL sudah tersedia di image resmi PHP.
-RUN docker-php-ext-install pdo_mysql mbstring \
+# Ekstensi PDO MySQL untuk database. mbstring, curl, dan openssl sudah
+# bawaan image resmi PHP, jadi tidak perlu dipasang lagi.
+RUN docker-php-ext-install pdo_mysql \
     && rm -rf /var/www/html/*
 
 # Salin seluruh aplikasi ke web root. .env tidak ikut (lihat .dockerignore);
