@@ -30,6 +30,20 @@ services:
       DB_NAME: jiwasapa
       DB_USER: root
       GOOGLE_REDIRECT_URI: http://localhost:8080/api/auth/google.php
+    # Kode aplikasi di-mount dari folder project (volume bind), sehingga perubahan langsung terlihat
+    volumes:
+      - ./:/var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
+
+  phpmyadmin:
+    image: phpmyadmin:5
+    environment:
+      PMA_HOST: db
+      PMA_PORT: "3306"
+    ports:
+      - "8081:80"
     depends_on:
       db:
         condition: service_healthy
