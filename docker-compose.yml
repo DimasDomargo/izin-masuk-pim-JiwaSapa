@@ -29,8 +29,9 @@ services:
     # Default 0.0.0.0 agar rekan satu LAN/hotspot bisa uji aplikasi; set WEB_BIND_IP=127.0.0.1 di .env jika di WiFi umum
     ports:
       - "${WEB_BIND_IP:-0.0.0.0}:8080:80"
-    # Nilai lain dari .env ikut dibaca; yang di bawah 'environment' menimpanya untuk Docker
-    env_file: .env
+    # Hanya variabel jaringan/host Docker yang dikirim via environment sistem.
+    # Variabel aplikasi lain (SMTP, Google, Midtrans, Toggle Simulasi) dibaca langsung dari .env
+    # agar perubahan .env langsung aktif tanpa restart container & rahasia tidak bocor di docker inspect.
     environment:
       TZ: Asia/Jakarta
       APP_URL: ${DOCKER_APP_URL:-http://localhost:8080}
@@ -38,6 +39,7 @@ services:
       DB_PORT: "3306"
       DB_NAME: jiwasapa
       DB_USER: ${DB_APP_USER:-jiwasapa_app}
+      DB_PASS: ${DB_PASS:?Isi DB_PASS di file .env terlebih dahulu}
       GOOGLE_REDIRECT_URI: ${DOCKER_APP_URL:-http://localhost:8080}/api/auth/google.php
     # Kode aplikasi di-mount dari folder project (volume bind), sehingga perubahan langsung terlihat
     volumes:

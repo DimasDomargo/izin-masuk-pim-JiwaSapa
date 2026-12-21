@@ -2,11 +2,11 @@ FROM php:8.4-apache
 
 ENV TZ=Asia/Jakarta
 
-# Zona waktu WIB, ekstensi PDO MySQL, serta modul Apache rewrite & headers
+# Zona waktu WIB, ekstensi PDO MySQL, serta modul Apache rewrite, headers, & remoteip
 RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime \
     && echo $TZ > /etc/timezone \
     && docker-php-ext-install pdo_mysql \
-    && a2enmod headers rewrite \
+    && a2enmod headers rewrite remoteip \
     && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
     && rm -rf /var/www/html/*
 

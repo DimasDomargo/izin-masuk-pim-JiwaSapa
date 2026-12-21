@@ -120,6 +120,9 @@ Write-Host "`n== 7. Keamanan Image dan Port =="
 docker run --rm --entrypoint test jiwasapa-web -f /var/www/html/.env *> $null
 Cek '.env tidak ikut ke dalam image' ($LASTEXITCODE -ne 0)
 
+$envInspect = if ($cidWeb) { (docker inspect $cidWeb --format '{{range .Config.Env}}{{println .}}{{end}}' 2>$null) -join "`n" } else { '' }
+Cek 'Kredensial SMTP/OAuth/Enkripsi tidak terekspos di docker inspect' ($envInspect -notmatch '(?m)^(SMTP_PASSWORD|GOOGLE_CLIENT_SECRET|APP_ENCRYPTION_KEY|ZEGOCLOUD_SERVER_SECRET)=')
+
 $portLines = docker compose ps --format "{{.Service}}|{{.Ports}}" 2>$null
 foreach ($baris in $portLines) {
     $p = $baris -split '\|', 2

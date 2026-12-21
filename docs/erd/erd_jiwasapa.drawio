@@ -754,8 +754,8 @@
         </mxCell>
 
         <!-- ==================== LEGENDA CROW'S FOOT ==================== -->
-        <mxCell id="legend_box" value="&lt;b&gt;Legenda Notasi ERD (Crow's Foot)&lt;/b&gt;&lt;br/&gt;PK = Primary Key (garis bawah) | FK = Foreign Key | UQ = Unique&lt;br/&gt;|| = Wajib Satu (1) | o| = Nol atau Satu (0..1)&lt;br/&gt;o&amp;lt; = Nol atau Banyak (0..N)&lt;br/&gt;&lt;i&gt;Catatan: artikel_cache adalah entitas mandiri (standalone).&lt;/i&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=10;fillColor=#f9fafb;strokeColor=#9ca3af;fontColor=#374151;fontSize=10;" vertex="1" parent="1">
-          <mxGeometry x="40" y="920" width="290" height="124" as="geometry" />
+        <mxCell id="legend_box" value="&lt;b&gt;Legenda Notasi ERD (Crow's Foot)&lt;/b&gt;&lt;br/&gt;PK = Primary Key (garis bawah) | FK = Foreign Key | UQ = Unique&lt;br/&gt;|| = Wajib Satu (1) | o| = Nol atau Satu (0..1)&lt;br/&gt;o&amp;lt; = Nol atau Banyak (0..N)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=10;fillColor=#f9fafb;strokeColor=#9ca3af;fontColor=#374151;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="920" width="290" height="100" as="geometry" />
         </mxCell>
 
         <!-- ==================== 12 RELASI CROW'S FOOT ==================== -->
