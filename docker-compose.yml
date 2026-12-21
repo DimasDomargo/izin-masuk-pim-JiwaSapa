@@ -71,5 +71,17 @@ services:
       timeout: 5s
       retries: 5
 
+  # Opsional: tunnel HTTPS publik gratis tanpa beli domain & tanpa instal aplikasi di Windows.
+  # Jalankan saat butuh akses lintas jaringan: docker compose --profile tunnel up -d tunnel
+  # Lihat URL publiknya dengan:                docker compose logs tunnel
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    profiles: ["tunnel"]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate --url http://web:80
+    depends_on:
+      web:
+        condition: service_healthy
+
 volumes:
   db_data:
