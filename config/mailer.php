@@ -15,7 +15,12 @@ function sendJiwaMail(string $toEmail, string $toName, string $subject, string $
     $smtpPass = trim(env('SMTP_PASSWORD'));
     $enc      = strtolower(trim(env('SMTP_ENCRYPTION', 'tls')));
     $port     = (int) env('SMTP_PORT', '587');
-    $fromName = env('SMTP_FROM_NAME', 'JiwaSapa Platform');
+    $fromName = str_replace(["\r", "\n"], '', env('SMTP_FROM_NAME', 'JiwaSapa Platform'));
+    $toEmail  = str_replace(["\r", "\n"], '', trim($toEmail));
+    $toName   = str_replace(["\r", "\n"], '', trim($toName));
+    $subject  = str_replace(["\r", "\n"], ' ', trim($subject));
+    $replyToName  = $replyToName !== null ? str_replace(["\r", "\n"], '', trim($replyToName)) : null;
+    $replyToEmail = $replyToEmail !== null ? str_replace(["\r", "\n"], '', trim($replyToEmail)) : null;
 
     // Nilai contoh dari .env.example dianggap belum dikonfigurasi
     $placeholder = $smtpUser === '' || $smtpPass === ''

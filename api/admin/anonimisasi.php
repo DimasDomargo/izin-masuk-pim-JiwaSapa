@@ -7,7 +7,7 @@ require_once __DIR__ . '/../../config/response.php';
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     jsonResponse(false, 'Metode tidak diizinkan.', [], 405);
 }
-requireRole('admin');
+$admin = requireRole('admin');
 
 $userId = (int) (getJsonInput()['user_id'] ?? 0);
 if ($userId <= 0) {
@@ -33,12 +33,15 @@ try {
     $pdo->beginTransaction();
     $pdo->prepare('DELETE FROM catatan_harian WHERE pasien_id = ?')->execute([$userId]);
     $pdo->prepare('DELETE FROM notifikasi WHERE user_id = ?')->execute([$userId]);
-    $pdo->prepare('DELETE FROM tiket_bantuan WHERE user_id = ?')->execute([$userId]);
     $pdo->prepare('UPDATE users SET nama = ?, email = ?, password_hash = ?, is_active = 0 WHERE id = ?')
         ->execute(["Pengguna Anonim #{$userId}", "anonim_{$userId}@deleted.local", password_hash(bin2hex(random_bytes(16)), PASSWORD_BCRYPT), $userId]);
     $pdo->commit();
+    logAdminAudit('user_anonymize', (int) $admin['id'], ['target_user_id' => $userId]);
     jsonResponse(true, "Akun pasien #{$userId} berhasil dianonimkan secara atomik.");
 } catch (Throwable $e) {
-    if ($pdo->inTransaction()) $pdo->rollBack();
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+    logBackendError('admin/anonimisasi', $e);
     jsonResponse(false, 'Gagal menganonimkan akun.', [], 500);
 }

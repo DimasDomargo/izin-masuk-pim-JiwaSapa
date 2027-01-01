@@ -5,11 +5,12 @@ if (($_SESSION['user']['role'] ?? '') !== 'pasien') {
     header('Location: index.php');
     exit;
 }
-$pageTitle = 'JiwaSapa — Jurnal Mood Terenkripsi';
+$pageTitle = 'JiwaSapa — Jurnal Mood';
 require_once __DIR__ . '/partials/head.php';
 require_once __DIR__ . '/partials/navbar.php';
+echo renderSsrPageData(['items' => ssrJurnalItems((int) ($_SESSION['user']['id'] ?? 0))]);
 ?>
-<main class="view-anim"
+<main id="main-content" class="view-anim"
       x-data="{
         moodOpts: [
             { v: 1, ico: '😔', lbl: 'Berat', c: '#d97757', msg: 'Peluk virtual dulu. Hari berat itu valid, dan kamu sudah hebat bertahan sejauh ini.' },
@@ -19,14 +20,15 @@ require_once __DIR__ . '/partials/navbar.php';
             { v: 5, ico: '😄', lbl: 'Senang banget', c: '#1f7a83', msg: 'Ikut senang! Nikmati momen hangat ini dan simpan energinya di toplesmu.' }
         ],
         triggers: ['😴 Tidur','💼 Kerja','📚 Belajar','🏡 Keluarga','💛 Pasangan','🤝 Teman','🚶 Gerak badan','🍲 Makan','💰 Keuangan','🌦️ Cuaca'],
-        items: [],
+        items: (window.JIWA_PAGE_DATA && window.JIWA_PAGE_DATA.items) || [],
         editId: null,
         mood: 4,
         pemicu: [],
+        pakaiLainnya: false,
+        pemicuLain: '',
         catatan: '',
         jarOpen: false,
         newId: null,
-        cipherId: null,
         dayIso(back) { const d = new Date(window.JIWASAPA_CONFIG.baseDateIso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - back); return d.toISOString().slice(0, 10); },
         get streak() {
             const s = new Set(this.items.map(x => x.tanggal));
@@ -46,7 +48,13 @@ require_once __DIR__ . '/partials/navbar.php';
             const i = this.pemicu.indexOf(t);
             if (i >= 0) this.pemicu.splice(i, 1); else this.pemicu.push(t);
         },
-        async init() { await this.loadItems(); },
+        init() {
+            if (window.JIWA_PAGE_DATA) {
+                this.$nextTick(() => this.drawChart());
+                return;
+            }
+            this.loadItems();
+        },
         async loadItems() {
             const res = await JiwaApi.get('jurnal/index.php');
             if (res.success) {
@@ -56,7 +64,11 @@ require_once __DIR__ . '/partials/navbar.php';
         },
         drawChart() {
             const ctx = document.getElementById('moodChart');
-            if (!ctx || !window.Chart) return;
+            if (!ctx) return;
+            if (!window.Chart) {
+                window.addEventListener('load', () => this.drawChart(), { once: true });
+                return;
+            }
             const recent = [...this.items].slice(0, 14).reverse();
             if (this.chartObj) this.chartObj.destroy();
             this.chartObj = new Chart(ctx, {
@@ -73,11 +85,16 @@ require_once __DIR__ . '/partials/navbar.php';
                         pointRadius: 5
                     }]
                 },
-                options: { responsive: true, scales: { y: { min: 1, max: 5, ticks: { stepSize: 1 } } } }
+                options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 1, max: 5, ticks: { stepSize: 1 } } } }
             });
         },
         async saveEntry() {
-            const payload = { mood_level: this.mood, pemicu: this.pemicu, catatan: this.catatan };
+            const combinedPemicu = [...this.pemicu];
+            const extra = this.pemicuLain.trim();
+            if (this.pakaiLainnya && extra) {
+                combinedPemicu.push('✨ ' + extra);
+            }
+            const payload = { mood_level: this.mood, pemicu: combinedPemicu, catatan: this.catatan };
             const res = this.editId
                 ? await JiwaApi.request('jurnal/index.php', { method: 'PUT', body: { ...payload, id: this.editId } })
                 : await JiwaApi.post('jurnal/index.php', payload);
@@ -85,7 +102,7 @@ require_once __DIR__ . '/partials/navbar.php';
                 this.newId = res.data.id || null;
                 this.jarOpen = true;
                 setTimeout(() => this.jarOpen = false, 1200);
-                this.editId = null; this.pemicu = []; this.catatan = '';
+                this.editId = null; this.pemicu = []; this.pakaiLainnya = false; this.pemicuLain = ''; this.catatan = '';
                 showToast(res.message);
                 await this.loadItems();
             } else Swal.fire('Gagal', res.message, 'error');
@@ -93,7 +110,11 @@ require_once __DIR__ . '/partials/navbar.php';
         startEdit(it) {
             this.editId = it.id;
             this.mood = it.mood_level;
-            this.pemicu = [...(it.pemicu || [])];
+            const allP = Array.isArray(it.pemicu) ? it.pemicu : [];
+            this.pemicu = allP.filter(x => this.triggers.includes(x));
+            const customs = allP.filter(x => !this.triggers.includes(x)).map(x => x.replace(/^✨\s*/, ''));
+            this.pakaiLainnya = customs.length > 0;
+            this.pemicuLain = customs.join(', ');
             this.catatan = it.catatan || '';
             window.scrollTo({ top: 0, behavior: 'smooth' });
         },
@@ -107,14 +128,14 @@ require_once __DIR__ . '/partials/navbar.php';
     <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:.8rem;margin-bottom:1.1rem">
         <div>
             <h2 style="margin-bottom:.25rem">Jurnal mood</h2>
-            <p class="note" style="margin:0">Terenkripsi <strong>AES-256-CBC</strong> di server PHP khusus untuk akunmu. Psikolog maupun admin tidak dapat membacanya.</p>
+            <p class="note" style="margin:0">Hanya kamu yang bisa membaca catatan ini. Tersimpan aman dan terkunci—bahkan psikolog maupun admin tidak bisa membukanya.</p>
         </div>
-        <span class="tag">AES-256-CBC Server-Side</span>
+        <span class="tag">Terkunci &amp; privat</span>
     </div>
 
     <div class="grid-2" style="align-items:start">
         <div class="card">
-            <h3 x-text="editId ? 'Edit catatan mood' : 'Hari ini kamu merasa gimana?'"></h3>
+            <h3 x-text="editId ? 'Edit catatan hari ini' : 'Hari ini kamu merasa gimana?'"></h3>
             <div class="mood-row">
                 <template x-for="m in moodOpts" :key="m.v">
                     <button type="button" class="mood-btn" :class="mood === m.v ? 'on' : ''" :style="'--mc:' + m.c" @click="mood = m.v">
@@ -124,16 +145,23 @@ require_once __DIR__ . '/partials/navbar.php';
                 </template>
             </div>
             <div class="warm-reply" :style="'--mc:' + curMood.c" x-text="curMood.msg"></div>
-            <label class="lbl">Apa yang paling berpengaruh?</label>
+            <label class="lbl">Apa yang lagi memengaruhi perasaanmu?</label>
             <div class="trig-wrap">
                 <template x-for="tr in triggers" :key="tr">
                     <button type="button" class="trig-chip" :class="pemicu.includes(tr) ? 'on' : ''" @click="toggleTrig(tr)" x-text="tr"></button>
                 </template>
+                <button type="button" class="trig-chip" :class="pakaiLainnya ? 'on' : ''"
+                        @click="pakaiLainnya = !pakaiLainnya; if (!pakaiLainnya) pemicuLain = ''">✨ Lainnya</button>
             </div>
-            <textarea x-model="catatan" rows="3" placeholder="Mau cerita singkat? (boleh dikosongkan)"></textarea>
+            <div x-show="pakaiLainnya" x-cloak
+                 x-transition:enter="tr-enter" x-transition:enter-start="tr-hidden" x-transition:enter-end="tr-shown"
+                 x-transition:leave="tr-leave" x-transition:leave-start="tr-shown" x-transition:leave-end="tr-hidden">
+                <input type="text" x-model="pemicuLain" maxlength="60" placeholder="Sebutkan hal lainnya (mis. Rindu rumah, tugas akhir, hobi)..." style="margin-top:0;margin-bottom:.75rem">
+            </div>
+            <textarea x-model="catatan" rows="3" maxlength="10000" placeholder="Ceritain singkat di sini... (opsional)"></textarea>
             <div style="display:flex;gap:.5rem;flex-wrap:wrap">
-                <button type="button" class="btn" @click="saveEntry()" x-text="editId ? 'Simpan perubahan' : 'Simpan ke toples mood'"></button>
-                <button type="button" x-show="editId" @click="editId=null; pemicu=[]; catatan=''" class="btn ghost">Batal edit</button>
+                <button type="button" class="btn" @click="saveEntry()" x-text="editId ? 'Simpan perubahan' : 'Simpan catatan'"></button>
+                <button type="button" x-show="editId" @click="editId=null; pemicu=[]; pakaiLainnya=false; pemicuLain=''; catatan=''" class="btn ghost">Batal edit</button>
             </div>
         </div>
 
@@ -161,11 +189,13 @@ require_once __DIR__ . '/partials/navbar.php';
     </div>
 
     <div class="card" style="margin-top:1.4rem">
-        <h3>Grafik tren suasana hati</h3>
-        <canvas id="moodChart" height="90"></canvas>
+        <h3>Perjalanan suasana hatimu</h3>
+        <div style="position:relative;height:220px;width:100%">
+            <canvas id="moodChart"></canvas>
+        </div>
     </div>
 
-    <h3 style="margin-top:1.6rem">Riwayat catatan pribadimu</h3>
+    <h3 style="margin-top:1.6rem">Catatanmu sebelumnya</h3>
     <div class="grid">
         <template x-for="it in items" :key="it.id">
             <div class="card">
@@ -177,10 +207,8 @@ require_once __DIR__ . '/partials/navbar.php';
                     <template x-for="p in (it.pemicu || [])" :key="p"><span class="tag mut" x-text="p"></span></template>
                 </div>
                 <p class="note" x-text="it.catatan || '(Tanpa catatan teks)'"></p>
-                <p class="small" x-show="cipherId === it.id" style="font-family:monospace;word-break:break-all" x-text="it.cipher_preview"></p>
                 <div style="display:flex;gap:.4rem">
                     <button type="button" class="btn ghost sm" @click="startEdit(it)">Edit</button>
-                    <button type="button" class="btn ghost sm" @click="cipherId = cipherId === it.id ? null : it.id">Lihat enkripsi</button>
                     <button type="button" class="btn warn sm" @click="removeEntry(it.id)">Hapus</button>
                 </div>
             </div>

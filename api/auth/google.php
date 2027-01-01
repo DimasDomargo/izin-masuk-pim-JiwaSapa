@@ -8,6 +8,7 @@ declare(strict_types=1);
  * Endpoint ini menghasilkan redirect, bukan JSON. Semua kegagalan kembali ke beranda dengan ?auth_error=...
  */
 require_once __DIR__ . '/../../config/database.php';
+require_once __DIR__ . '/../../config/security.php';
 require_once __DIR__ . '/../../config/http.php';
 require_once __DIR__ . '/bootstrap.php';
 
@@ -98,31 +99,36 @@ if ($profile['status'] !== 200 || $email === '' || !$verified) {
 }
 $nama = trim((string) ($profile['data']['name'] ?? ''));
 
-$pdo  = getDB();
-$stmt = $pdo->prepare('SELECT id, nama, email, password_hash, role, is_active FROM users WHERE LOWER(email) = ? LIMIT 1');
-$stmt->execute([$email]);
-$user = $stmt->fetch();
-
-if ($user) {
-    if ((int) $user['is_active'] !== 1) {
-        googleBackWithError('akun_nonaktif');
-    }
-} else {
-    // Akun baru hanya untuk Gmail, sesuai kebijakan pendaftaran pasien
-    if (!str_ends_with($email, '@gmail.com')) {
-        googleBackWithError('google_gmail_saja');
-    }
-    $namaBaru = $nama !== '' ? $nama : explode('@', $email)[0];
-    // Kata sandi acak: akun Google tidak memakai sandi, pengguna bisa memakai "Lupa password" bila perlu
-    $hash = password_hash(bin2hex(random_bytes(24)), PASSWORD_BCRYPT);
-    $pdo->prepare("INSERT INTO users (nama, email, password_hash, role, is_active) VALUES (?, ?, ?, 'pasien', 1)")
-        ->execute([$namaBaru, $email, $hash]);
+try {
+    $pdo  = getDB();
+    $stmt = $pdo->prepare('SELECT id, nama, email, password_hash, role, is_active FROM users WHERE LOWER(email) = ? LIMIT 1');
     $stmt->execute([$email]);
     $user = $stmt->fetch();
-}
 
-session_regenerate_id(true);
-$sessionUser = setAuthSession($user);
+    if ($user) {
+        if ((int) $user['is_active'] !== 1) {
+            googleBackWithError('akun_nonaktif');
+        }
+    } else {
+        // Akun baru hanya untuk Gmail, sesuai kebijakan pendaftaran pasien
+        if (!str_ends_with($email, '@gmail.com')) {
+            googleBackWithError('google_gmail_saja');
+        }
+        $namaBaru = mb_substr($nama !== '' ? $nama : explode('@', $email)[0], 0, 120);
+        // Kata sandi acak: akun Google tidak memakai sandi, pengguna bisa memakai "Lupa password" bila perlu
+        $hash = password_hash(bin2hex(random_bytes(24)), PASSWORD_BCRYPT);
+        $pdo->prepare("INSERT INTO users (nama, email, password_hash, role, is_active) VALUES (?, ?, ?, 'pasien', 1)")
+            ->execute([$namaBaru, $email, $hash]);
+        $stmt->execute([$email]);
+        $user = $stmt->fetch();
+    }
+
+    session_regenerate_id(true);
+    $sessionUser = setAuthSession($user);
+} catch (Throwable $e) {
+    logBackendError('auth/google', $e);
+    googleBackWithError('google_gagal_token');
+}
 
 $tujuan = match ($sessionUser['role']) {
     'admin'    => 'public/admin.php',

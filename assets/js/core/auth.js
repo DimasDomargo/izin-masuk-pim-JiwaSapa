@@ -1,7 +1,9 @@
 document.addEventListener('alpine:init', () => {
+    const initUser = (window.JIWASAPA_CONFIG && window.JIWASAPA_CONFIG.initialUser) || null;
+
     Alpine.store('auth', {
-        user: null,
-        checked: false,
+        user: initUser,
+        checked: true,
         modalOpen: false,
         tab: 'login',
         pendingCallback: null,
@@ -42,6 +44,18 @@ document.addEventListener('alpine:init', () => {
             if (typeof cb === 'function') cb();
         },
         async logout() {
+            const roleLabel = this.user?.role === 'admin'
+                ? 'Portal Admin'
+                : (this.user?.role === 'psikolog' ? 'Portal Psikolog' : 'akun JiwaSapa');
+            const cf = await (window.jiwaConfirm
+                ? window.jiwaConfirm({
+                    title: 'Keluar dari akun?',
+                    text: `Sesi Anda di ${roleLabel} akan diakhiri dan Anda perlu masuk kembali untuk mengakses data.`,
+                    confirmText: 'Ya, keluar',
+                    danger: true
+                })
+                : Promise.resolve({ isConfirmed: window.confirm('Keluar dari akun JiwaSapa?') }));
+            if (!cf.isConfirmed) return;
             await JiwaApi.post('auth/logout.php');
             this.user = null;
             window.location.href = `${window.APP_URL}/public/index.php`;

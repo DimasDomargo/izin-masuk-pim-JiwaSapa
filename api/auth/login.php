@@ -17,6 +17,13 @@ if ($email === '' || $password === '') {
     jsonResponse(false, 'Email dan kata sandi wajib diisi.', [], 400);
 }
 
+$ip      = clientIp();
+$acctKey = $ip . '|' . $email;
+
+// Cek kuota gagal login tanpa langsung mencatat hit sebelum verifikasi sandi
+enforceRateLimit('auth_login_ip', $ip, 12, 900, false, 'Terlalu banyak percobaan login gagal dari jaringan ini. Tunggu beberapa menit.');
+enforceRateLimit('auth_login_acct', $acctKey, 5, 900, false, 'Terlalu banyak percobaan login gagal untuk email ini. Tunggu 15 menit.');
+
 try {
     $pdo = getDB();
     ensureEnvAccounts($pdo);
@@ -26,6 +33,8 @@ try {
     $user = $stmt->fetch();
 
     if (!$user || !password_verify($password, (string) $user['password_hash'])) {
+        recordRateLimitHit('auth_login_ip', $ip, 900);
+        recordRateLimitHit('auth_login_acct', $acctKey, 900);
         jsonResponse(false, 'Email atau kata sandi salah.', [], 401);
     }
 
@@ -33,10 +42,12 @@ try {
         jsonResponse(false, 'Akun dinonaktifkan atau telah dianonimkan.', [], 403);
     }
 
+    clearRateLimit('auth_login_acct', $acctKey);
     session_regenerate_id(true);
     $sessionUser = setAuthSession($user);
 
     jsonResponse(true, 'Berhasil masuk ke JiwaSapa.', ['user' => $sessionUser]);
 } catch (Throwable $e) {
+    logBackendError('auth/login', $e);
     jsonResponse(false, 'Terjadi kesalahan saat memproses login.', [], 500);
 }

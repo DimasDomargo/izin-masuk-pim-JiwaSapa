@@ -83,8 +83,11 @@ try {
         $jamList[] = sprintf('%02d:00:00', $jamInt + $i);
     }
 
-    $ph   = implode(',', array_fill(0, count($jamList), '?'));
-    $lock = $pdo->prepare("SELECT id, status, booking_id FROM jadwal_slot WHERE psikolog_id = ? AND tanggal = ? AND jam_mulai IN ({$ph}) FOR UPDATE");
+    ensure28DaySlots($pdo, (int) $b['psikolog_id']);
+
+    // Hindari `jam_mulai IN (?, ?)` karena bug optimizer MySQL 8.0 pada native prepared statements kolom TIME
+    $jamCond = implode(' OR ', array_fill(0, count($jamList), 'jam_mulai = ?'));
+    $lock = $pdo->prepare("SELECT id, status, booking_id FROM jadwal_slot WHERE psikolog_id = ? AND tanggal = ? AND ({$jamCond}) FOR UPDATE");
     $lock->execute(array_merge([(int) $b['psikolog_id'], $tanggal], $jamList));
     $newSlots = $lock->fetchAll();
 
@@ -122,5 +125,6 @@ try {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
     }
+    logBackendError('booking/reschedule', $e);
     jsonResponse(false, 'Gagal memproses reschedule.', [], 500);
 }

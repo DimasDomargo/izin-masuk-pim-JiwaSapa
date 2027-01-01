@@ -41,14 +41,23 @@ if ($waktuMulaiTs > $maxDate) {
 
 $pdo = getDB();
 cleanupExpiredDrafts($pdo);
-ensure28DaySlots($pdo, $psiId);
 
-$pStmt = $pdo->prepare('SELECT * FROM profil_psikolog WHERE psikolog_id = ? AND is_profile_complete = 1 LIMIT 1');
+$pStmt = $pdo->prepare("
+    SELECT pp.*
+    FROM profil_psikolog pp
+    JOIN users u ON u.id = pp.psikolog_id
+    WHERE pp.psikolog_id = ?
+      AND pp.is_profile_complete = 1
+      AND u.role = 'psikolog'
+      AND u.is_active = 1
+    LIMIT 1
+");
 $pStmt->execute([$psiId]);
 $prof = $pStmt->fetch();
 if (!$prof) {
-    jsonResponse(false, 'Profil psikolog belum lengkap atau tidak ditemukan.', [], 404);
+    jsonResponse(false, 'Profil psikolog belum lengkap, tidak aktif, atau tidak ditemukan.', [], 404);
 }
+ensure28DaySlots($pdo, $psiId);
 if ($durasi === 3 && (int) $prof['izinkan_3_jam'] !== 1) {
     jsonResponse(false, 'Psikolog ini hanya membuka durasi 1–2 jam.', [], 400);
 }
@@ -88,8 +97,9 @@ for ($i = 0; $i < $durasi; $i++) {
 try {
     $pdo->beginTransaction();
 
-    $ph = implode(',', array_fill(0, count($jamList), '?'));
-    $lock = $pdo->prepare("SELECT id, status FROM jadwal_slot WHERE psikolog_id = ? AND tanggal = ? AND jam_mulai IN ({$ph}) FOR UPDATE");
+    // Hindari `jam_mulai IN (?, ?)` karena bug optimizer MySQL 8.0 pada native prepared statements kolom TIME
+    $jamCond = implode(' OR ', array_fill(0, count($jamList), 'jam_mulai = ?'));
+    $lock = $pdo->prepare("SELECT id, status FROM jadwal_slot WHERE psikolog_id = ? AND tanggal = ? AND ({$jamCond}) FOR UPDATE");
     $lock->execute(array_merge([$psiId, $tanggal], $jamList));
     $lockedSlots = $lock->fetchAll();
 
@@ -134,5 +144,6 @@ try {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
     }
+    logBackendError('booking/create', $e);
     jsonResponse(false, 'Gagal membuat draf pesanan.', [], 500);
 }

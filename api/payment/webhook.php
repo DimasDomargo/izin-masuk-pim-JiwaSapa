@@ -40,10 +40,9 @@ if ($orderId === '' || $signature === '') {
 
 $pdo  = getDB();
 $stmt = $pdo->prepare("
-    SELECT b.id, b.total_harga, pp.midtrans_server_key
+    SELECT b.id, b.total_harga
     FROM pembayaran p
     JOIN booking b ON b.id = p.booking_id
-    LEFT JOIN profil_psikolog pp ON pp.psikolog_id = b.psikolog_id
     WHERE p.midtrans_order_id = ?
     LIMIT 1
 ");
@@ -56,13 +55,16 @@ if (!$row) {
     webhookRespond(200, 'Order tidak ditemukan; sudah kedaluwarsa atau tidak dikenal.');
 }
 
-$serverKey = trim((string) ($row['midtrans_server_key'] ?: env('MIDTRANS_SERVER_KEY')));
-if ($serverKey === '') {
-    webhookRespond(500, 'Server key Midtrans belum dikonfigurasi.');
+$sigSecret = trim((string) env('MIDTRANS_SIGNATURE_KEY'));
+if ($sigSecret === '') {
+    $sigSecret = trim((string) env('MIDTRANS_SERVER_KEY'));
+}
+if ($sigSecret === '') {
+    webhookRespond(500, 'Signature key Midtrans belum dikonfigurasi.');
 }
 
-// Verifikasi signature: SHA-512(order_id + status_code + gross_amount + server_key)
-$expected = hash('sha512', $orderId . $statusCode . $grossAmount . $serverKey);
+// Verifikasi signature: SHA-512(order_id + status_code + gross_amount + secret_key)
+$expected = hash('sha512', $orderId . $statusCode . $grossAmount . $sigSecret);
 if (!hash_equals($expected, $signature)) {
     error_log("[JiwaSapa webhook] signature tidak valid untuk order {$orderId}");
     webhookRespond(403, 'Signature tidak valid.');

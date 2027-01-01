@@ -1,9 +1,8 @@
 <?php
 declare(strict_types=1);
 
-require_once __DIR__ . '/../../config/database.php';
+require_once __DIR__ . '/../../config/helpers.php';
 require_once __DIR__ . '/../../config/response.php';
-require_once __DIR__ . '/../auth/bootstrap.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     jsonResponse(false, 'Metode HTTP tidak diizinkan.', [], 405);
@@ -19,7 +18,6 @@ if ($mode !== '' && !in_array($mode, $allowedModes, true)) {
 
 try {
     $pdo = getDB();
-    ensureDefaultPsikolog($pdo);
 
     $sql = "
         SELECT
@@ -107,6 +105,7 @@ try {
         $row['izinkan_3_jam']    = (int) $row['izinkan_3_jam'];
         $row['rata_rating']      = $row['rata_rating'] === null ? null : (float) $row['rata_rating'];
         $row['total_ulasan']     = (int) $row['total_ulasan'];
+        $row['photo_url']        = resolvePsikologPhotoUrl($row['psikolog_id']);
     }
     unset($row);
 
@@ -114,5 +113,6 @@ try {
         'psikolog' => $rows,
     ]);
 } catch (Throwable $e) {
+    logBackendError('psikolog/katalog', $e);
     jsonResponse(false, 'Terjadi kesalahan server.', [], 500);
 }

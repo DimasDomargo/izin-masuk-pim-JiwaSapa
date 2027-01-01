@@ -17,7 +17,7 @@ if ($psikologId <= 0) {
 }
 
 $pdo = getDB();
-cleanupExpiredDrafts($pdo);
+syncAgendaAndReminders($pdo);
 
 $pStmt = $pdo->prepare("
     SELECT u.id AS psikolog_id, u.nama, pp.spesialisasi, pp.bio,
@@ -33,6 +33,7 @@ $psikolog = $pStmt->fetch();
 if (!$psikolog) {
     jsonResponse(false, 'Psikolog tidak ditemukan.', [], 404);
 }
+$psikolog['photo_url'] = resolvePsikologPhotoUrl((int) $psikolog['psikolog_id']);
 
 ensure28DaySlots($pdo, $psikologId);
 

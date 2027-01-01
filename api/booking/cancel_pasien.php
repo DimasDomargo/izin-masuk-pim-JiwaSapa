@@ -42,5 +42,6 @@ try {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
     }
+    logBackendError('booking/cancel_pasien', $e);
     jsonResponse(false, 'Gagal membatalkan sesi.', [], 500);
 }

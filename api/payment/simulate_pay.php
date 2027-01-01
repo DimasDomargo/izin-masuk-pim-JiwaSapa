@@ -15,7 +15,10 @@ if (strtolower(env('MIDTRANS_SIMULATION_MODE', 'true')) !== 'true') {
 $user      = requireRole('pasien');
 $input     = getJsonInput();
 $bookingId = (int) ($input['booking_id'] ?? 0);
-$metode    = trim((string) ($input['metode_pembayaran'] ?? 'QRIS (Simulasi Lokal)'));
+$metode    = mb_substr(trim((string) ($input['metode_pembayaran'] ?? 'QRIS (Simulasi Lokal)')), 0, 50);
+if ($metode === '') {
+    $metode = 'QRIS (Simulasi Lokal)';
+}
 
 $pdo = getDB();
 cleanupExpiredDrafts($pdo);

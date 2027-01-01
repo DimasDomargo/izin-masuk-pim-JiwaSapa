@@ -38,8 +38,8 @@ if ($simMode) {
     ]);
 }
 
-$serverKey = trim((string) ($row['midtrans_server_key'] ?: env('MIDTRANS_SERVER_KEY')));
-$clientKey = trim((string) ($row['midtrans_client_key'] ?: env('MIDTRANS_CLIENT_KEY')));
+$serverKey = trim((string) env('MIDTRANS_SERVER_KEY'));
+$clientKey = trim((string) env('MIDTRANS_CLIENT_KEY'));
 if ($serverKey === '' || str_contains($serverKey, 'xxxx')) {
     jsonResponse(false, 'MIDTRANS_SERVER_KEY belum dikonfigurasi. Aktifkan MIDTRANS_SIMULATION_MODE=true di Portal Admin untuk mode lokal.', [], 500);
 }

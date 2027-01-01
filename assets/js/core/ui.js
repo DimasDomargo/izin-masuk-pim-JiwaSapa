@@ -1,4 +1,11 @@
 window.MODES_META = { chat:{label:'Chat'}, audio:{label:'Audio'}, video:{label:'Video'}, tatap_muka:{label:'Tatap muka'} };
+window.PSI_PHOTOS = [3, 4, 5, 6, 7, 11, 12, 13];
+window.psiPhotoUrl = (id, explicitUrl = '') => {
+  if (explicitUrl) return explicitUrl;
+  const n = Number(id);
+  return window.PSI_PHOTOS.includes(n) ? `${window.APP_URL}/assets/img/psikolog/psi_${n}.jpg` : '';
+};
+window.psiAvatarColor = id => ['#1f7a83', '#d97757', '#3c7a6e', '#6f969e'][Number(id || 0) % 4];
 window.rp = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
 window.showToast = msg => {
   const t = document.getElementById('toast'); if (!t) return;
@@ -37,27 +44,43 @@ document.addEventListener('DOMContentLoaded', () => {
 
 window.jiwaMenu = role => {
   const help = ['informasi.php', 'Bantuan'];
-  if (role === 'psikolog') return [['jadwal.php', 'Matriks 4 minggu'], ['jadwal.php#sesi', 'Sesi & evaluasi Gmail'], ['profil.php', 'Profil & tarif'], ['jadwal.php#pendapatan', 'Pendapatan'], ['informasi.php', 'Tiket bantuan']];
-  if (role === 'admin') return [['admin.php', 'Kesehatan sistem'], ['admin.php#psikolog', 'Undangan psikolog'], ['admin.php#transaksi', 'Audit & refund'], ['admin.php#tiket', 'Tiket & anonimisasi']];
+  if (role === 'psikolog') return [['jadwal.php', 'Matriks 4 minggu'], ['jadwal.php#sesi', 'Sesi & evaluasi Gmail'], ['profil.php', 'Profil & tarif'], ['jadwal.php#pendapatan', 'Pendapatan'], help];
+  if (role === 'admin') return [['admin.php', 'Kesehatan sistem'], ['admin.php#psikolog', 'Kelola psikolog'], ['admin.php#akun', 'Pasien & anonimisasi'], ['admin.php#transaksi', 'Transaksi & refund']];
   return [['index.php', 'Beranda'], ['katalog.php', 'Psikolog'], ...(role === 'pasien' ? [['jadwal.php', 'Jadwal saya']] : []), ['jurnal.php', 'Jurnal mood'], ['refleksi.php', 'Refleksi diri'], help];
 };
-// E-Ticket & ruang sesi dibuka sebagai modal, isinya tetap halaman asli
+// E-Ticket dibuka ringan sebagai modal; Ruang Sesi ZegoCloud selalu dibuka halaman penuh agar leluasa
 const EMBED = new URLSearchParams(location.search).has('embed');
 window.jiwaOpen = href => {
   const url = new URL(href, location.href);
-  if (!/(eticket|ruang_sesi)\.php$/.test(url.pathname)) { location.href = url.href; return; }
+  if (/ruang_sesi\.php$/.test(url.pathname)) {
+    url.searchParams.delete('embed');
+    (window.top || window).location.href = url.href;
+    return;
+  }
+  if (!/eticket\.php$/.test(url.pathname)) { location.href = url.href; return; }
   url.searchParams.set('embed', '1');
   if (EMBED) { location.href = url.href; return; }
   const ov = document.createElement('div'); ov.className = 'ov on';
-  ov.innerHTML = '<div class="modal wide"><button type="button" class="x" aria-label="Tutup">&times;</button><iframe title="Detail sesi" allow="camera; microphone" style="width:100%;height:72vh;border:0"></iframe></div>';
+  ov.innerHTML = '<div class="modal wide"><button type="button" class="x" aria-label="Tutup">&times;</button><iframe title="Detail E-Ticket" style="width:100%;height:74vh;border:0"></iframe></div>';
   ov.querySelector('iframe').src = url.href;
   const esc = e => e.key === 'Escape' && close();
-  const close = () => { ov.remove(); document.removeEventListener('keydown', esc); };
+  const close = () => {
+    document.removeEventListener('keydown', esc);
+    ov.style.transition = 'opacity 160ms cubic-bezier(0.4, 0, 1, 1)';
+    ov.style.opacity = '0';
+    setTimeout(() => ov.remove(), 165);
+  };
   ov.onclick = e => (e.target === ov || e.target.closest('.x')) && close();
   document.addEventListener('keydown', esc);
   document.body.appendChild(ov);
 };
 document.addEventListener('click', e => {
-  const a = e.target.closest('a[href*="eticket.php"], a[href*="ruang_sesi.php"]');
+  const ruangLink = e.target.closest('a[href*="ruang_sesi.php"]');
+  if (ruangLink && EMBED && !e.ctrlKey && !e.metaKey) {
+    e.preventDefault();
+    (window.top || window).location.href = ruangLink.href;
+    return;
+  }
+  const a = e.target.closest('a[href*="eticket.php"]');
   if (a && !e.ctrlKey && !e.metaKey) { e.preventDefault(); window.jiwaOpen(a.href); }
 });

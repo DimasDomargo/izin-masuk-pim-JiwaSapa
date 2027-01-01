@@ -1,16 +1,27 @@
 <?php
 declare(strict_types=1);
-$pageTitle = 'JiwaSapa — Katalog Psikolog';
+require_once __DIR__ . '/../config/timezone.php';
+$katRole = (string) ($_SESSION['user']['role'] ?? '');
+if ($katRole === 'psikolog') {
+    header('Location: jadwal.php');
+    exit;
+}
+if ($katRole === 'admin') {
+    header('Location: admin.php');
+    exit;
+}
+$pageTitle = 'JiwaSapa — Pilih Psikolog';
 require_once __DIR__ . '/partials/head.php';
 require_once __DIR__ . '/partials/navbar.php';
 $initQ = trim((string) ($_GET['q'] ?? ''));
+echo renderSsrPageData(['items' => ssrKatalogItems($initQ)]);
 ?>
-<main class="view-anim"
+<main id="main-content" class="view-anim"
       x-data="{
         q: <?= htmlspecialchars((string) json_encode($initQ), ENT_QUOTES, 'UTF-8') ?>,
         mode: '',
-        items: [],
-        loading: true,
+        items: (window.JIWA_PAGE_DATA && window.JIWA_PAGE_DATA.items) || [],
+        loading: !window.JIWA_PAGE_DATA,
         async fetchList() {
             this.loading = true;
             try {
@@ -26,7 +37,7 @@ $initQ = trim((string) ($_GET['q'] ?? ''));
             return arr.length ? Math.min(...arr) : 0;
         },
         avatarColor(id) { return ['#1f7a83', '#d97757', '#3c7a6e', '#6f969e'][id % 4]; },
-        init() { this.fetchList(); }
+        init() { if (!window.JIWA_PAGE_DATA) this.fetchList(); }
       }">
     <h2>Pilih psikolog yang cocok</h2>
     <p class="note">Menampilkan psikolog aktif dengan profil lengkap. Cari berdasarkan nama, topik spesialisasi, atau mode layanan.</p>
@@ -43,17 +54,26 @@ $initQ = trim((string) ($_GET['q'] ?? ''));
         <button type="button" class="chip" :class="mode === 'tatap_muka' ? 'on' : ''" @click="mode = 'tatap_muka'; fetchList()">Tatap muka</button>
     </div>
 
-    <p x-show="loading" class="small">Memuat katalog psikolog...</p>
+    <div class="katalog-grid" x-show="loading" x-cloak aria-hidden="true">
+        <div class="skel-card"></div>
+        <div class="skel-card"></div>
+        <div class="skel-card"></div>
+    </div>
     <div x-show="!loading && items.length === 0" x-cloak class="card">
         <p class="note" style="margin:0">Belum ada psikolog yang cocok dengan filter pencarianmu.</p>
     </div>
 
-    <div class="grid" x-show="!loading && items.length > 0" x-cloak>
+    <div class="katalog-grid" x-show="!loading && items.length > 0" x-cloak>
         <template x-for="p in items" :key="p.psikolog_id">
             <div class="card hv" style="display:flex;flex-direction:column;justify-content:space-between">
                 <div>
                     <div style="display:flex;gap:.85rem;align-items:center">
-                        <div class="ava" :style="'background:' + avatarColor(p.psikolog_id)" x-text="p.nama.charAt(0).toUpperCase()"></div>
+                        <div class="ava" :style="psiPhotoUrl(p.psikolog_id, p.photo_url) ? '' : ('background:' + avatarColor(p.psikolog_id))">
+                            <template x-if="psiPhotoUrl(p.psikolog_id, p.photo_url)">
+                                <img :src="psiPhotoUrl(p.psikolog_id, p.photo_url)" :alt="'Foto ' + p.nama" loading="lazy" width="58" height="58">
+                            </template>
+                            <span x-show="!psiPhotoUrl(p.psikolog_id, p.photo_url)" x-text="p.nama.charAt(0).toUpperCase()"></span>
+                        </div>
                         <div>
                             <h3 style="margin:0" x-text="p.nama"></h3>
                             <p class="small" style="margin:.15rem 0 0" x-text="p.spesialisasi"></p>

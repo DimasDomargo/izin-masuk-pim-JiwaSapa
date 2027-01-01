@@ -75,8 +75,12 @@ try {
         ? trim((string) $input['midtrans_client_key'])
         : null;
 
-    if ($tarifChat < 0 || $tarifAudio < 0 || $tarifVideo < 0 || $tarifTatapMuka < 0) {
-        jsonResponse(false, 'Tarif tidak boleh bernilai negatif.', [], 400);
+    if ($tarifChat < 0 || $tarifAudio < 0 || $tarifVideo < 0 || $tarifTatapMuka < 0
+        || $tarifChat > 50000000 || $tarifAudio > 50000000 || $tarifVideo > 50000000 || $tarifTatapMuka > 50000000) {
+        jsonResponse(false, 'Tarif layanan harus berada di rentang 0 hingga Rp 50.000.000.', [], 400);
+    }
+    if (mb_strlen($spesialisasi) > 150 || mb_strlen($bio) > 3000 || mb_strlen($alamatPraktik) > 255) {
+        jsonResponse(false, 'Panjang teks spesialisasi (maks. 150), bio (maks. 3000), atau alamat (maks. 255) melebihi batas.', [], 400);
     }
 
     if ($tarifTatapMuka > 0 && $alamatPraktik === '') {
@@ -118,7 +122,7 @@ try {
         $tarifTatapMuka,
         $izinkan3Jam,
         $alamatPraktik !== '' ? $alamatPraktik : null,
-        $midtransServerKey === '' ? null : $midtransServerKey,
+        ($midtransServerKey === null || $midtransServerKey === '') ? null : encryptAppSecret($midtransServerKey),
         $midtransClientKey === '' ? null : $midtransClientKey,
         $isProfileComplete,
     ]);
@@ -126,6 +130,10 @@ try {
     if ($isProfileComplete === 1) {
         ensure28DaySlots($pdo, $psikologId);
     }
+
+    $savedKeys = $pdo->prepare('SELECT midtrans_server_key, midtrans_client_key FROM profil_psikolog WHERE psikolog_id = ? LIMIT 1');
+    $savedKeys->execute([$psikologId]);
+    $keyRow = $savedKeys->fetch() ?: [];
 
     jsonResponse(true, 'Profil psikolog berhasil disimpan.', [
         'profil' => [
@@ -138,9 +146,12 @@ try {
             'tarif_tatap_muka'    => $tarifTatapMuka,
             'izinkan_3_jam'       => $izinkan3Jam,
             'alamat_praktik'      => $alamatPraktik !== '' ? $alamatPraktik : null,
+            'midtrans_server_key' => maskSecret($keyRow['midtrans_server_key'] ?? null),
+            'midtrans_client_key' => $keyRow['midtrans_client_key'] ?? null,
             'is_profile_complete' => $isProfileComplete,
         ],
     ]);
 } catch (Throwable $e) {
+    logBackendError('psikolog/profil', $e);
     jsonResponse(false, 'Terjadi kesalahan server.', [], 500);
 }

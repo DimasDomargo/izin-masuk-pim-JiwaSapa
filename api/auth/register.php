@@ -15,12 +15,14 @@ $email    = strtolower(trim((string) ($input['email'] ?? '')));
 $password = (string) ($input['password'] ?? '');
 $setuju   = !empty($input['setuju_kebijakan']);
 
-if ($nama === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || !str_ends_with($email, '@gmail.com') || strlen($password) < 8) {
-    jsonResponse(false, 'Pastikan nama terisi, alamat @gmail.com aktif valid, dan kata sandi minimal 8 karakter.', [], 400);
+if ($nama === '' || mb_strlen($nama) > 120 || !filter_var($email, FILTER_VALIDATE_EMAIL) || !str_ends_with($email, '@gmail.com') || strlen($password) < 8 || strlen($password) > 72) {
+    jsonResponse(false, 'Pastikan nama (maks. 120 karakter), alamat @gmail.com aktif valid, dan kata sandi 8–72 karakter.', [], 400);
 }
 if (!$setuju) {
     jsonResponse(false, 'Anda wajib menyetujui Kebijakan Privasi & Ketentuan Layanan.', [], 400);
 }
+
+enforceRateLimit('auth_register_ip', clientIp(), 5, 900, true, 'Terlalu banyak pendaftaran akun dari jaringan ini. Coba lagi dalam 15 menit.');
 
 try {
     $pdo = getDB();
@@ -47,7 +49,9 @@ try {
     if ((string) $e->getCode() === '23000') {
         jsonResponse(false, 'Alamat Gmail sudah terdaftar.', [], 409);
     }
+    logBackendError('auth/register_pdo', $e);
     jsonResponse(false, 'Terjadi kesalahan saat mendaftarkan akun.', [], 500);
 } catch (Throwable $e) {
+    logBackendError('auth/register', $e);
     jsonResponse(false, 'Terjadi kesalahan server.', [], 500);
 }

@@ -13,9 +13,9 @@ Mendukung Light Mode & Dark Mode Teduh + Reduced Motion
 
 :root {
 /* Palet Permukaan & Kanvas */
---bg: #f3fafa;
---surf: #ffffff;
---surf2: #eaf5f6;
+--bg: #eff6f5;
+--surf: rgba(255, 255, 255, 0.92);
+--surf2: #e7f2f3;
 
 /* Tipografi & Kontras */
 --ink: #1d2a33;
@@ -44,17 +44,23 @@ Mendukung Light Mode & Dark Mode Teduh + Reduced Motion
 --radius-lg: 22px;
 --radius-xl: 28px;
 --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
+--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+--ease-in: cubic-bezier(0.4, 0, 1, 1);
 --ease-bounce: cubic-bezier(0.3, 1.5, 0.5, 1);
+--t-fast: 150ms;
+--t-med: 220ms;
+--t-slow: 280ms;
 
 box-sizing: border-box;
 color-scheme: light;
+interpolate-size: allow-keywords;
 }
 
 /* Mode Gelap Teduh (Eye-Comfort Dark Theme) */
 :root[data-theme="dark"] {
---bg: #10191d;
---surf: #18252b;
---surf2: #1d2d34;
+--bg: #0d171c;
+--surf: rgba(22, 35, 41, 0.92);
+--surf2: #1a2a31;
 --ink: #e6eef0;
 --mut: #9fb0b8;
 --line: #2a3b42;
@@ -76,15 +82,93 @@ color-scheme: dark;
 /* Reset & Fondasi Tipografi */
 *, *::before, *::after {
 box-sizing: border-box;
+-webkit-tap-highlight-color: transparent;
+}
+
+button, a, summary, .hero-stage, .topik, .pick, .chip, .qb-slot, .mslot, .cal-cell {
+touch-action: manipulation;
+}
+
+@view-transition {
+navigation: auto;
+}
+
+html {
+scrollbar-gutter: stable;
+scroll-behavior: smooth;
 }
 
 body {
 margin: 0;
+position: relative;
+min-height: 100vh;
+min-block-size: 100dvh;
+display: flex;
+flex-direction: column;
 background: var(--bg);
 color: var(--ink);
 font: 400 15.5px/1.6 'Figtree', system-ui, -apple-system, sans-serif;
-overflow-x: hidden;
-transition: background-color 0.3s ease, color 0.3s ease;
+overflow-x: clip;
+transition: background-color 0.35s ease, color 0.3s ease;
+}
+
+/* Lapisan 1: Soft Aurora Mesh Gradient (Tenang & Bergeser Halus) */
+body::before {
+content: "";
+position: fixed;
+inset: -4%;
+z-index: -2;
+pointer-events: none;
+background:
+  radial-gradient(66vw 56vw at 10% 10%, rgba(168, 222, 229, 0.62) 0%, transparent 62%),
+  radial-gradient(58vw 50vw at 90% 14%, rgba(246, 214, 196, 0.58) 0%, transparent 60%),
+  radial-gradient(64vw 52vw at 78% 88%, rgba(186, 228, 224, 0.54) 0%, transparent 64%),
+  radial-gradient(52vw 46vw at 18% 84%, rgba(244, 228, 210, 0.48) 0%, transparent 62%);
+animation: lightAuroraShift 22s ease-in-out infinite alternate;
+transition: opacity 0.4s ease;
+}
+:root[data-theme="dark"] body::before {
+animation: none;
+background:
+  radial-gradient(64vw 54vw at 8% 10%, rgba(22, 74, 82, 0.48) 0%, transparent 62%),
+  radial-gradient(56vw 48vw at 92% 16%, rgba(62, 42, 37, 0.36) 0%, transparent 60%),
+  radial-gradient(62vw 50vw at 78% 88%, rgba(18, 56, 62, 0.4) 0%, transparent 64%),
+  radial-gradient(48vw 42vw at 16% 86%, rgba(30, 50, 62, 0.34) 0%, transparent 62%);
+}
+@keyframes lightAuroraShift {
+0% { transform: translate3d(0, 0, 0) scale(1); }
+50% { transform: translate3d(1.6%, -1%, 0) scale(1.04); }
+100% { transform: translate3d(-1.4%, 1%, 0) scale(1.02); }
+}
+
+/* Lapisan 2: Ombak Laut / Pantai Tenang (Seamless Flowing Tide) */
+body::after {
+content: "";
+position: fixed;
+top: 0;
+bottom: 0;
+left: 0;
+width: 200%;
+z-index: -1;
+pointer-events: none;
+opacity: 0.72;
+background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2880 900' preserveAspectRatio='none'%3E%3Cpath d='M0 240 Q360 120 720 240 T1440 240 T2160 240 T2880 240 L2880 430 Q2520 520 2160 430 T1440 430 T720 430 T0 430 Z' fill='%239fd2d9' fill-opacity='0.38'/%3E%3Cpath d='M0 545 Q360 440 720 545 T1440 545 T2160 545 T2880 545 L2880 765 Q2520 850 2160 765 T1440 765 T720 765 T0 765 Z' fill='%23ebccb8' fill-opacity='0.38'/%3E%3C/svg%3E");
+background-size: 100% 100%;
+background-repeat: no-repeat;
+animation: oceanTideWave 22s linear infinite;
+transition: opacity 0.4s ease;
+}
+:root[data-theme="dark"] body::after {
+opacity: 0.36;
+background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2880 900' preserveAspectRatio='none'%3E%3Cpath d='M0 240 Q360 120 720 240 T1440 240 T2160 240 T2880 240 L2880 430 Q2520 520 2160 430 T1440 430 T720 430 T0 430 Z' fill='%231b4a52' fill-opacity='0.48'/%3E%3Cpath d='M0 545 Q360 440 720 545 T1440 545 T2160 545 T2880 545 L2880 765 Q2520 850 2160 765 T1440 765 T720 765 T0 765 Z' fill='%23332623' fill-opacity='0.36'/%3E%3C/svg%3E");
+}
+@keyframes oceanTideWave {
+0% { transform: translate3d(0, 0, 0); }
+50% { transform: translate3d(-25%, 0.9%, 0); }
+100% { transform: translate3d(-50%, 0, 0); }
+}
+@media print {
+body::before, body::after { display: none !important; }
 }
 
 h1, h2, h3, h4 {
@@ -110,6 +194,17 @@ background: none;
 outline: 3px solid var(--pri);
 outline-offset: 2px;
 border-radius: var(--radius-sm);
+}
+.hero-stage:focus-visible {
+outline: 2px dashed color-mix(in srgb, var(--pri) 55%, transparent);
+outline-offset: 6px;
+border-radius: 50%;
+}
+.hero-stage:active .hero-heart-wrap {
+scale: 0.96;
+}
+.hero-stage:focus:not(:focus-visible) {
+outline: none;
 }
 
 /* Bilah Peran & Zona Waktu WIB */
@@ -168,15 +263,100 @@ justify-content: space-between;
 flex-wrap: wrap;
 }
 .logo {
+position: relative;
 display: flex;
 align-items: center;
 gap: 0.55rem;
 font: 800 1.42rem 'Bricolage Grotesque', sans-serif;
 color: var(--ink);
 }
-.logo b { color: var(--pri); }
-.logo svg { transition: transform 0.45s var(--ease-bounce); }
-.logo:hover svg { transform: rotate(-14deg) scale(1.08); }
+.logo::before {
+content: "";
+position: absolute;
+left: -6px;
+top: 50%;
+width: 52px;
+height: 52px;
+border-radius: 50%;
+background: radial-gradient(circle, color-mix(in srgb, var(--pri) 28%, transparent) 0%, transparent 70%);
+transform: translateY(-50%) scale(0.85);
+opacity: 0;
+pointer-events: none;
+transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1), transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.logo:hover::before,
+.logo:focus-visible::before {
+opacity: 1;
+transform: translateY(-50%) scale(1.12);
+}
+.logo > span {
+position: relative;
+z-index: 1;
+display: inline-block;
+letter-spacing: -0.015em;
+transition:
+  transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+  letter-spacing 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+  color 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.logo b {
+color: var(--pri);
+transition: color 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.logo .logo-mark {
+position: relative;
+z-index: 1;
+flex: none;
+overflow: visible;
+/* Animasi napas memakai `transform`, efek hover memakai `scale` & `rotate`
+   (tanpa SVG filter drop-shadow yang menyebabkan flickering di GPU) */
+animation: navLogoCalmPulse 6.5s ease-in-out infinite;
+scale: 1;
+rotate: 0deg;
+transition:
+  scale 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+  rotate 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.logo .lm-l,
+.logo .lm-r {
+x: 15px;
+y: 2.5px;
+width: 34px;
+height: 54px;
+rx: 17px;
+transform-box: view-box;
+transform-origin: 32px 39.5px;
+}
+.logo .lm-l { transform: rotate(-42deg); }
+.logo .lm-r { transform: rotate(42deg); }
+.logo .lm-smile {
+transform-box: view-box;
+transform-origin: 32px 36px;
+transform: translateY(0) scale(1);
+transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes navLogoCalmPulse {
+0%, 100% { transform: scale(1); }
+50% { transform: scale(1.035); }
+}
+.logo:hover .logo-mark,
+.logo:focus-visible .logo-mark {
+scale: 1.13;
+rotate: -4deg;
+}
+.logo:hover .lm-smile,
+.logo:focus-visible .lm-smile {
+transform: translateY(0.5px) scale(1.07);
+}
+.logo:hover > span,
+.logo:focus-visible > span {
+transform: translateX(2px);
+letter-spacing: 0.005em;
+}
+.logo:hover b,
+.logo:focus-visible b {
+color: var(--pri2);
+}
 
 nav {
 display: flex;
@@ -259,17 +439,45 @@ box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--pri) 65%, transparent);
 
 /* Kontainer Utama & Animasi Transisi Halaman */
 main {
+flex: 1 0 auto;
+width: 100%;
 max-width: 100%;
-margin: auto;
-padding: 1.6rem 1.2rem 4.5rem;
+min-height: calc(100vh - 4.1rem);
+min-block-size: calc(100dvh - 4.1rem);
+margin: 0 auto;
+padding: 1.5rem 1.2rem 4rem;
 }
-.view-anim { animation: fade 0.42s var(--ease-calm); }
+.view-anim { animation: fade 0.28s var(--ease-calm); }
+@supports (view-transition-name: none) {
+.view-anim { animation: none; }
+}
 @keyframes fade {
-from { opacity: 0; transform: translateY(10px); }
+from { opacity: 0; transform: translateY(6px); }
 to { opacity: 1; transform: none; }
 }
 
-/* Hero & Blobs Organik */
+/* Cross-Document View Transitions simetris bebas kedip (1.0 opacity konstan) */
+::view-transition-old(root),
+::view-transition-new(root) {
+animation-duration: 0.18s;
+animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Placeholder Skeleton Halus (saat filter / refresh) */
+.skel-card {
+min-height: 210px;
+border-radius: var(--radius-lg);
+border: 1px solid var(--line);
+background: linear-gradient(90deg, var(--surf) 25%, var(--surf2) 50%, var(--surf) 75%);
+background-size: 200% 100%;
+animation: skelPulse 1.35s ease-in-out infinite;
+}
+@keyframes skelPulse {
+0% { background-position: 200% 0; }
+100% { background-position: -200% 0; }
+}
+
+/* Hero & Animasi Morph Bulat -> Love Konsep 1 -> Berputar */
 .hero {
 position: relative;
 padding: 2.2rem 0 1.5rem;
@@ -278,39 +486,308 @@ gap: 2rem;
 grid-template-columns: 1.25fr 0.75fr;
 align-items: center;
 }
-.blobs { position: relative; height: 290px; }
-.blob {
+.hero-stage {
+--mx: 0;
+--my: 0;
+position: relative;
+width: 100%;
+max-width: 360px;
+height: 320px;
+margin-inline: auto;
+display: grid;
+place-items: center;
+cursor: pointer;
+user-select: none;
+outline: none;
+}
+.hero-layer-outer,
+.hero-layer-mid {
+position: absolute;
+inset: 0;
+display: grid;
+place-items: center;
+pointer-events: none;
+transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hero-layer-outer {
+transform: translate3d(calc(var(--mx) * 6px), calc(var(--my) * 6px), 0);
+}
+.hero-layer-mid {
+transform: translate3d(calc(var(--mx) * 10px), calc(var(--my) * 10px), 0);
+}
+.hero-orbit-ring {
 position: absolute;
 border-radius: 50%;
-filter: blur(1px);
-animation: float 9s ease-in-out infinite;
+transition: scale 0.6s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.5s ease;
 }
-.blob:nth-child(1) {
-width: 220px;
-height: 220px;
-background: radial-gradient(circle at 30% 30%, #dff3f4, #8fd0d6);
-left: 4%;
-top: 26%;
+.hero-orbit-ring.outer {
+width: 294px;
+height: 294px;
+border: 1.5px dashed color-mix(in srgb, var(--pri) 25%, var(--line));
+animation: heroOrbitRing 48s linear infinite;
 }
-.blob:nth-child(2) {
-width: 175px;
-height: 175px;
-background: radial-gradient(circle at 30% 30%, #fbe2d8, #e99a7e);
-right: 6%;
-top: 4%;
-animation-delay: -3s;
-opacity: 0.92;
+.hero-orbit-ring.inner {
+width: 238px;
+height: 238px;
+border: 1px solid color-mix(in srgb, var(--pri) 16%, var(--line));
+animation: heroOrbitRing 36s linear infinite reverse;
 }
-.blob:nth-child(3) {
-width: 92px;
-height: 92px;
-background: radial-gradient(circle at 30% 30%, #fdf3dc, #ecc878);
-left: 46%;
-bottom: 4%;
-animation-delay: -6s;
+.orbit-dot {
+position: absolute;
+border-radius: 50%;
+box-shadow: 0 4px 10px rgba(21, 92, 99, 0.14);
+transition: scale 0.5s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.5s ease;
 }
-@keyframes float {
-50% { transform: translate(12px, -20px) scale(1.05); }
+.orbit-dot.od-top {
+width: 14px;
+height: 14px;
+background: var(--peach);
+top: 0;
+left: 50%;
+transform: translate(-50%, -50%);
+}
+.orbit-dot.od-bottom {
+width: 11px;
+height: 11px;
+background: var(--pri);
+bottom: 0;
+left: 50%;
+transform: translate(-50%, 50%);
+}
+.orbit-dot.od-right {
+width: 9px;
+height: 9px;
+background: #ecc878;
+top: 50%;
+right: 0;
+transform: translate(50%, -50%);
+}
+.orbit-dot.od-left {
+width: 10px;
+height: 10px;
+background: #7ec8cf;
+top: 50%;
+left: 0;
+transform: translate(-50%, -50%);
+}
+.orbit-dot.od-inner-right {
+width: 8px;
+height: 8px;
+background: var(--accent);
+top: 50%;
+right: 0;
+transform: translate(50%, -50%);
+}
+.hero-disc {
+position: absolute;
+width: 192px;
+height: 192px;
+border-radius: 50%;
+background: radial-gradient(circle at 32% 28%, var(--surf) 0%, var(--soft) 100%);
+border: 1px solid var(--line);
+box-shadow:
+  0 20px 42px -20px rgba(21, 92, 99, 0.18),
+  inset 0 2px 10px rgba(255, 255, 255, 0.65);
+animation: heroBreathDisc 10s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+transition: border-color 0.6s ease, box-shadow 0.6s ease, background 0.8s ease;
+}
+:root[data-theme="dark"] .hero-disc {
+box-shadow: 0 20px 42px -20px rgba(0, 0, 0, 0.52);
+}
+.hero-ripple {
+position: absolute;
+width: 192px;
+height: 192px;
+border-radius: 50%;
+border: 1.5px solid color-mix(in srgb, var(--pri) 28%, transparent);
+opacity: 0;
+pointer-events: none;
+}
+.hero-heart-wrap {
+position: relative;
+z-index: 2;
+transform: translate3d(calc(var(--mx) * 14px), calc(var(--my) * 14px), 0);
+scale: 1;
+transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), scale 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hero-heart-breath {
+animation: heroBreathCore 10s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+.hero-heart-svg {
+display: block;
+width: 138px;
+height: 138px;
+overflow: visible;
+filter: drop-shadow(0 12px 20px rgba(18, 88, 97, 0.16));
+transition: filter 0.5s ease;
+}
+
+/* Efek Hover Tenang (Soft Ripple & Glow) */
+.hero-stage:hover .hero-orbit-ring.outer {
+scale: 1.045;
+border-color: color-mix(in srgb, var(--pri) 42%, var(--line));
+}
+.hero-stage:hover .hero-orbit-ring.inner {
+scale: 1.035;
+border-color: color-mix(in srgb, var(--accent) 34%, var(--line));
+}
+.hero-stage:hover .orbit-dot {
+scale: 1.2;
+box-shadow: 0 0 14px color-mix(in srgb, var(--pri) 36%, transparent);
+}
+.hero-stage:hover .hero-heart-wrap {
+scale: 1.06;
+}
+.hero-stage:hover .hero-ripple.r1 {
+animation: heroRippleCalm 4.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.hero-stage:hover .hero-ripple.r2 {
+animation: heroRippleCalm 4.2s cubic-bezier(0.22, 1, 0.36, 1) 2.1s infinite;
+}
+
+/* Mode Box Breathing 4-4-4-4 (Aktif saat Orbit Diklik — Murni Gerak & Warna Tanpa Teks) */
+.hero-stage.is-box-breathing .hero-disc {
+animation: heroBoxDisc 16s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+border-color: color-mix(in srgb, var(--accent) 42%, var(--pri));
+}
+.hero-stage.is-box-breathing .hero-heart-breath {
+animation: heroBoxCore 16s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+.hero-stage.is-box-breathing .hero-ripple.r1 {
+border-color: color-mix(in srgb, var(--peach) 55%, transparent);
+animation: heroBoxRipple 16s ease-in-out infinite;
+}
+.hero-stage.is-box-breathing .hero-orbit-ring.outer {
+border-style: solid;
+border-color: color-mix(in srgb, var(--pri) 38%, var(--line));
+}
+
+/* Coherent Breathing 5s Tarik -> 5s Hembus */
+@keyframes heroBreathDisc {
+0%, 100% {
+  transform: scale(0.9);
+  box-shadow: 0 16px 34px -20px rgba(21, 92, 99, 0.16), inset 0 2px 10px rgba(255, 255, 255, 0.55);
+}
+50% {
+  transform: scale(1.1);
+  box-shadow: 0 24px 52px -18px rgba(217, 119, 87, 0.2), inset 0 2px 14px rgba(251, 234, 228, 0.72);
+}
+}
+@keyframes heroBreathCore {
+0%, 100% { transform: scale(0.92); }
+50% { transform: scale(1.09); }
+}
+
+/* Box Breathing 4s Tarik -> 4s Tahan -> 4s Hembus -> 4s Tahan */
+@keyframes heroBoxDisc {
+0%, 100% {
+  transform: scale(0.86);
+  box-shadow: 0 14px 32px -20px rgba(21, 92, 99, 0.22);
+}
+25% {
+  transform: scale(1.15);
+  box-shadow: 0 26px 56px -14px rgba(217, 119, 87, 0.34), inset 0 0 24px rgba(244, 165, 138, 0.32);
+}
+50% {
+  transform: scale(1.15);
+  box-shadow: 0 26px 56px -14px rgba(31, 122, 131, 0.32), inset 0 0 24px rgba(184, 228, 230, 0.36);
+}
+75% {
+  transform: scale(0.86);
+  box-shadow: 0 14px 32px -20px rgba(21, 92, 99, 0.22);
+}
+}
+@keyframes heroBoxCore {
+0%, 100% { transform: scale(0.9); }
+25%, 50% { transform: scale(1.14); }
+75% { transform: scale(0.9); }
+}
+@keyframes heroBoxRipple {
+0%, 100% { transform: scale(0.88); opacity: 0.15; }
+25% { transform: scale(1.36); opacity: 0.65; }
+50% { transform: scale(1.36); opacity: 0.25; }
+75% { transform: scale(0.92); opacity: 0.08; }
+}
+@keyframes heroRippleCalm {
+0% { transform: scale(0.94); opacity: 0.45; }
+100% { transform: scale(1.42); opacity: 0; }
+}
+.hero-heart-svg .hl-spin {
+transform-box: view-box;
+transform-origin: 32px 32px;
+animation: heroHeartSpin 7.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+.hero-heart-svg .hl-l {
+transform-box: view-box;
+transform-origin: 32px 39.5px;
+animation: heroMorphLeft 7.2s cubic-bezier(0.34, 1.32, 0.64, 1) infinite;
+}
+.hero-heart-svg .hl-r {
+transform-box: view-box;
+transform-origin: 32px 39.5px;
+animation: heroMorphRight 7.2s cubic-bezier(0.34, 1.32, 0.64, 1) infinite;
+}
+.hero-heart-svg .hl-smile {
+transform-box: view-box;
+transform-origin: 32px 36px;
+animation: heroMorphSmile 7.2s ease-in-out infinite;
+}
+@keyframes heroMorphLeft {
+0%, 12% {
+  x: 15px; y: 15px; width: 34px; height: 34px; rx: 17px;
+  transform: rotate(0deg);
+}
+26%, 76% {
+  x: 15px; y: 2.5px; width: 34px; height: 54px; rx: 17px;
+  transform: rotate(-42deg);
+}
+90%, 100% {
+  x: 15px; y: 15px; width: 34px; height: 34px; rx: 17px;
+  transform: rotate(0deg);
+}
+}
+@keyframes heroMorphRight {
+0%, 12% {
+  x: 15px; y: 15px; width: 34px; height: 34px; rx: 17px;
+  transform: rotate(0deg);
+}
+26%, 76% {
+  x: 15px; y: 2.5px; width: 34px; height: 54px; rx: 17px;
+  transform: rotate(42deg);
+}
+90%, 100% {
+  x: 15px; y: 15px; width: 34px; height: 34px; rx: 17px;
+  transform: rotate(0deg);
+}
+}
+@keyframes heroHeartSpin {
+0%, 28% {
+  transform: rotate(0deg) scale(0.96);
+}
+34% {
+  transform: rotate(0deg) scale(1.04);
+}
+72% {
+  transform: rotate(360deg) scale(1.04);
+}
+90%, 100% {
+  transform: rotate(360deg) scale(0.96);
+}
+}
+@keyframes heroMorphSmile {
+0%, 12%, 90%, 100% {
+  transform: translateY(-2.5px) scale(0.9);
+}
+26%, 76% {
+  transform: translateY(0) scale(1.04);
+}
+}
+@keyframes heroAuraPulse {
+0%, 100% { transform: scale(0.97); }
+50% { transform: scale(1.03); }
+}
+@keyframes heroOrbitRing {
+to { transform: rotate(360deg); }
 }
 
 /* Grid & Kartu */
@@ -397,14 +874,34 @@ color: var(--ink);
 }
 
 .ava {
-width: 54px;
-height: 54px;
-border-radius: 17px;
+width: 58px;
+height: 58px;
+border-radius: 18px;
 display: grid;
 place-items: center;
 font: 800 1.25rem 'Bricolage Grotesque', sans-serif;
 color: #fff;
 flex: none;
+overflow: hidden;
+border: 1.5px solid var(--line);
+background: var(--soft);
+}
+.ava img {
+display: block;
+width: 100%;
+height: 100%;
+object-fit: cover;
+object-position: center top;
+}
+.ava.lg {
+width: 68px;
+height: 68px;
+border-radius: 20px;
+}
+.ava.sm {
+width: 46px;
+height: 46px;
+border-radius: 14px;
 }
 
 /* ==========================================================================
@@ -845,7 +1342,10 @@ border-radius: 9px;
 font-size: 0.73rem;
 line-height: 1.25;
 font-weight: 600;
+cursor: pointer;
+transition: transform var(--t-fast) var(--ease-out), opacity var(--t-fast) var(--ease-out), filter var(--t-fast) var(--ease-out);
 }
+.cal-pill:hover { transform: translateY(-1px); filter: brightness(0.96); }
 .cal-pill.active { background: var(--pri); color: #fff; }
 .cal-pill.resched { background: var(--amber-bg); color: var(--amber-ink); border: 1px solid var(--amber-line); }
 .cal-pill.done { background: var(--surf2); color: var(--mut); }
@@ -877,8 +1377,9 @@ display: none;
 place-items: center;
 z-index: 50;
 padding: 1rem;
+transition: opacity var(--t-med) var(--ease-out), backdrop-filter var(--t-med) var(--ease-out);
 }
-.ov.on { display: grid; animation: fade 0.22s; }
+.ov.on { display: grid; animation: ovFadeIn var(--t-med) var(--ease-out); }
 .modal {
 background: var(--surf);
 border: 1px solid var(--line);
@@ -889,6 +1390,15 @@ max-height: 90vh;
 overflow-y: auto;
 position: relative;
 box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.35);
+animation: modalRiseIn var(--t-slow) var(--ease-out);
+}
+@keyframes ovFadeIn {
+from { opacity: 0; }
+to { opacity: 1; }
+}
+@keyframes modalRiseIn {
+from { opacity: 0; transform: translateY(12px) scale(0.975); }
+to { opacity: 1; transform: translateY(0) scale(1); }
 }
 .modal.wide { width: min(860px, 100%); }
 .x {
@@ -903,14 +1413,17 @@ display: grid;
 place-items: center;
 font-size: 1.25rem;
 color: var(--mut);
+cursor: pointer;
+transition: background-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-out);
 }
-.x:hover { background: var(--soft); color: var(--ink); }
+.x:hover { background: var(--soft); color: var(--ink); transform: rotate(90deg) scale(1.06); }
+.x:active { transform: rotate(90deg) scale(0.94); }
 
 .tick {
 border: 2px dashed var(--pri);
 border-radius: 20px;
 padding: 1.3rem;
-animation: pop 0.45s;
+animation: pop 0.35s var(--ease-out);
 }
 
 details {
@@ -919,8 +1432,27 @@ border: 1px solid var(--line);
 border-radius: var(--radius-md);
 padding: 0.95rem 1.2rem;
 margin-bottom: 0.65rem;
+transition: border-color var(--t-fast) var(--ease-out), background-color var(--t-med) var(--ease-out);
 }
-summary { cursor: pointer; font-weight: 600; }
+details[open] {
+border-color: color-mix(in srgb, var(--pri) 42%, var(--line));
+}
+details::details-content {
+opacity: 0;
+block-size: 0;
+overflow-y: clip;
+transition: block-size var(--t-med) var(--ease-out), opacity var(--t-med) var(--ease-out), content-visibility var(--t-med) allow-discrete;
+}
+details[open]::details-content {
+opacity: 1;
+block-size: auto;
+}
+summary {
+cursor: pointer;
+font-weight: 600;
+transition: color var(--t-fast) var(--ease-out);
+}
+summary:hover { color: var(--pri2); }
 
 footer {
 text-align: center;
@@ -954,23 +1486,42 @@ box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.4);
 
 /* Responsif & Cetak PDF E-Ticket */
 @media (max-width: 760px) {
+main { padding: 1.15rem 1rem 3rem; }
+.hero { padding: 1rem 0 0.75rem; gap: 1.35rem; }
 .hero, .stage { grid-template-columns: 1fr; }
-.blobs { height: 175px; }
+.grid, .grid-2 { grid-template-columns: 1fr; }
+.sec { margin-top: 2rem; }
+.card { padding: 1.15rem; border-radius: 18px; }
+h1 { font-size: clamp(1.85rem, 8.2vw, 2.35rem); line-height: 1.14; }
+h2 { font-size: clamp(1.32rem, 5.8vw, 1.65rem); }
+.topik-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
+.topik i { width: 58px; height: 58px; font-size: 1.5rem; }
+.topik { font-size: 0.86rem; }
+.hero-stage { height: 240px; max-width: 270px; }
+.hero-orbit-ring.outer { width: 224px; height: 224px; }
+.hero-orbit-ring.inner { width: 182px; height: 182px; }
+.hero-disc, .hero-ripple { width: 146px; height: 146px; }
+.hero-heart-svg { width: 106px; height: 106px; }
 .orb { width: 96px; height: 96px; }
 .stage { min-height: 0; gap: 1rem; padding: 1.25rem; }
 .mood-row { gap: 0.35rem; }
 .mood-btn { padding: 0.6rem 0.2rem; }
 .m-ico { font-size: 1.55rem; }
+.modal { padding: 1.2rem; border-radius: 18px; max-height: 92dvh; }
+.fbody { padding: 1rem 1rem 1.8rem; }
+.foot { gap: 1.75rem; }
 }
 
 @media print {
-.rolebar, header, footer, .x, .noprint, .toast { display: none !important; }
-.ov { position: static; background: none; display: block !important; padding: 0; }
-.modal { box-shadow: none; border: none; max-height: none; width: 100%; }
+.rolebar, header, footer, .ov, .x, .noprint, .toast { display: none !important; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+@view-transition { navigation: none; }
+html { scroll-behavior: auto; }
 *{ animation: none !important; transition: none !important; }
+.hero-heart-svg .hl-l { x: 15px; y: 2.5px; width: 34px; height: 54px; rx: 17px; transform: rotate(-42deg); }
+.hero-heart-svg .hl-r { x: 15px; y: 2.5px; width: 34px; height: 54px; rx: 17px; transform: rotate(42deg); }
 } 
 
 /* Layar lebar */
@@ -979,7 +1530,7 @@ box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.4);
     padding-left: 4vw;
     padding-right: 4vw;
   }
-  .blobs {
+  .hero-stage {
     width: 100%;
     max-width: 420px;
     justify-self: end;
@@ -987,10 +1538,13 @@ box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.4);
 }
 
 .topik-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:1rem}
-.topik{display:grid;justify-items:center;gap:.4rem;font-weight:600}
-.topik i{font-style:normal;font-size:1.8rem;width:72px;height:72px;border-radius:50%;background:var(--soft);display:grid;place-items:center}
+.topik{display:grid;justify-items:center;gap:.4rem;font-weight:600;cursor:pointer;transition:transform var(--t-fast) var(--ease-out),color var(--t-fast) var(--ease-out)}
+.topik i{font-style:normal;font-size:1.8rem;width:72px;height:72px;border-radius:50%;background:var(--soft);display:grid;place-items:center;transition:transform var(--t-med) var(--ease-bounce),background-color var(--t-fast) var(--ease-out),box-shadow var(--t-fast) var(--ease-out)}
+.topik:hover{transform:translateY(-3px);color:var(--pri2)}
+.topik:hover i{transform:scale(1.08);background:color-mix(in srgb,var(--pri) 16%,var(--soft));box-shadow:0 10px 20px -12px rgba(21,92,99,.32)}
+.topik:active i{transform:scale(.96)}
 .no{font-size:2rem;color:var(--pri)}
-footer{padding:0;border:0;text-align:left;overflow:hidden;position:relative;color:var(--ink)}
+footer{margin-top:auto;flex-shrink:0;padding:0;border:0;text-align:left;overflow:hidden;position:relative;color:var(--ink)}
 .wave{display:block;width:200%;height:90px;fill:var(--soft);margin-bottom:-1px;animation:ombak 14s linear infinite}
 .w1{position:absolute;top:0;fill:var(--peach);opacity:.3;animation-duration:9s}
 .w2{position:relative}

@@ -26,6 +26,9 @@ try {
     $pdo->commit();
     jsonResponse(true, 'Draf pesanan dibatalkan dan slot dikembalikan.');
 } catch (Throwable $e) {
-    if ($pdo->inTransaction()) $pdo->rollBack();
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+    logBackendError('payment/cancel_draft', $e);
     jsonResponse(false, 'Gagal membatalkan draf.', [], 500);
 }

@@ -9,18 +9,22 @@ $bookingId = (int) ($_GET['booking_id'] ?? 0);
 $pageTitle = 'JiwaSapa — E-Ticket & Invoice';
 require_once __DIR__ . '/partials/head.php';
 require_once __DIR__ . '/partials/navbar.php';
+echo renderSsrPageData(ssrBookingDetail($bookingId, $_SESSION['user'] ?? []));
 ?>
-<main class="view-anim"
+<main id="main-content" class="view-anim"
       x-data="{
-        b: null, err: '', loading: true,
+        b: (window.JIWA_PAGE_DATA && window.JIWA_PAGE_DATA.booking) || null,
+        err: (window.JIWA_PAGE_DATA && window.JIWA_PAGE_DATA.err) || '',
+        loading: !window.JIWA_PAGE_DATA,
         async init() {
+            if (window.JIWA_PAGE_DATA) return;
             const res = await JiwaApi.get('booking/detail.php?booking_id=<?= $bookingId ?>');
             if (res.success) this.b = res.data.booking;
             else this.err = res.message;
             this.loading = false;
         }
       }">
-    <p x-show="loading" class="small">Memuat E-Ticket...</p>
+    <div x-show="loading" x-cloak class="skel-card" style="max-width:720px;margin:auto;min-height:280px" aria-hidden="true"></div>
     <div x-show="err" x-cloak class="alert" x-text="err"></div>
 
     <template x-if="b">
@@ -48,13 +52,14 @@ require_once __DIR__ . '/partials/navbar.php';
                     <strong>Lokasi praktik:</strong> <span x-text="b.alamat_praktik || '-'"></span>. Chat Koordinasi Lokasi aktif H-24 jam sebelum sesi.
                 </p>
                 <p x-show="b.mode_layanan !== 'tatap_muka'" class="small">
-                    Ruang ZegoCloud bersifat sementara (ephemeral) tanpa perekaman dan dibuka 10 menit sebelum jadwal dimulai.
+                    Ruang konseling dibuka 10 menit sebelum jadwal dimulai dan tidak direkam demi menjaga privasimu.
                 </p>
             </div>
 
             <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1.1rem" class="noprint">
-                <button type="button" class="btn" onclick="window.print()">Cetak / Simpan PDF</button>
-                <a x-show="b.status === 'paid'" :href="`${window.APP_URL}/public/ruang_sesi.php?booking_id=${b.id}`" class="btn ghost" x-text="b.mode_layanan === 'tatap_muka' ? 'Buka chat koordinasi' : 'Masuk ruang sesi'"></a>
+                <a :href="`${window.APP_URL}/api/booking/eticket_pdf.php?booking_id=${b.id}`" class="btn">Unduh PDF E-Ticket</a>
+                <a :href="`${window.APP_URL}/api/booking/eticket_pdf.php?booking_id=${b.id}&preview=1`" target="_blank" rel="noopener" class="btn ghost">Lihat Dokumen PDF</a>
+                <a x-show="b.status === 'paid'" target="_top" :href="`${window.APP_URL}/public/ruang_sesi.php?booking_id=${b.id}`" class="btn ghost" x-text="b.mode_layanan === 'tatap_muka' ? 'Buka chat koordinasi' : 'Masuk ruang sesi'"></a>
                 <a href="<?= $appUrl ?>/public/jadwal.php" class="btn ghost">Kembali ke jadwal</a>
             </div>
         </div>

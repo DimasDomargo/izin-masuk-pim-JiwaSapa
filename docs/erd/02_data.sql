@@ -136,18 +136,7 @@ INSERT INTO notifikasi (id, user_id, judul, pesan, tautan, is_read, created_at) 
 (8, 7,  'Lengkapi Profil Psikolog',   'Mohon isi bio, alamat praktik, dan kredensial Midtrans agar tampil di katalog.', NULL,                           0, '2026-10-06 11:35:00');
 
 -- ----------------------------------------------------------------------------
--- 8. Tabel tiket_bantuan (6 baris; 3 tiket berstatus open memiliki balasan_admin = NULL)
--- ----------------------------------------------------------------------------
-INSERT INTO tiket_bantuan (id, user_id, subjek, pesan, balasan_admin, status, created_at) VALUES
-(1, 8,  'Cara mengunduh e-ticket sesi',     'Halo admin, di mana saya bisa mencetak e-ticket sesi konsultasi?',               'Silakan buka menu Jadwal lalu klik tombol E-Ticket pada transaksi yang berstatus lunas.', 'answered', '2026-11-02 09:00:00'),
-(2, 12, 'Konfirmasi pengembalian dana',     'Dana pembatalan booking JWS-20261120-011 sudah masuk ke rekening, terima kasih.', 'Terima kasih kembali atas konfirmasinya. Semoga sehat selalu.',                          'closed',   '2026-11-19 14:00:00'),
-(3, 10, 'Perubahan jadwal sesi tatap muka', 'Apakah reschedule dapat dilakukan maksimal H-24 sebelum sesi dimulai?',          'Benar, fitur reschedule tersedia otomatis hingga 24 jam sebelum jadwal sesi.',          'answered', '2026-11-02 10:15:00'),
-(4, 9,  'Kendala memilih metode transfer',  'Apakah pembayaran konsultasi bisa menggunakan virtual account bank lain?',     NULL,                                                                                     'open',     '2026-12-07 19:05:00'),
-(5, 4,  'Pengaturan slot jadwal berulang',  'Mohon panduan menambahkan slot praktik rutin untuk hari kerja.',               NULL,                                                                                     'open',     '2026-12-07 19:30:00'),
-(6, 14, 'Kerahasiaan catatan harian',       'Apakah psikolog dapat membaca catatan harian saya tanpa persetujuan?',         NULL,                                                                                     'open',     '2026-12-07 20:00:00');
-
--- ----------------------------------------------------------------------------
--- 9. Tabel ulasan (5 baris dari 6 sesi completed)
+-- 8. Tabel ulasan (5 baris dari 6 sesi completed)
 --    - Booking id 6 (completed) sengaja belum diulas untuk pengujian LEFT JOIN.
 --    - Ulasan id 5 memiliki komentar = NULL (hanya memberi rating bintang).
 -- ----------------------------------------------------------------------------

@@ -1,6 +1,25 @@
+@page {
+    size: A4 portrait;
+    margin: 14mm;
+}
+
 @media print {
-    .rolebar, header, nav, footer, .x, .toast, .noprint, .no-print { display: none !important; }
-    body { background: #ffffff !important; color: #1d2a33 !important; }
-    main { padding: 0 !important; }
-    .print-sheet, .tick { box-shadow: none !important; border: 2px dashed #1f7a83 !important; }
+    .rolebar, header, nav, footer, .ov, .x, .toast, .noprint, .no-print {
+        display: none !important;
+    }
+    body {
+        background: #ffffff !important;
+        color: #1d2a33 !important;
+        min-height: 0 !important;
+        min-block-size: 0 !important;
+        display: block !important;
+    }
+    main {
+        padding: 0 !important;
+    }
+    .print-sheet, .tick {
+        box-shadow: none !important;
+        border: 2px dashed #1f7a83 !important;
+        break-inside: avoid;
+    }
 }

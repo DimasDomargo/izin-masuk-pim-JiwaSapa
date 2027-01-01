@@ -11,7 +11,7 @@ USE jiwasapa;
 --                     durasi, waktu sesi, total harga, dan status pembayarannya
 --                     untuk seluruh transaksi booking yang tercatat?
 -- Halaman / fitur   : Halaman Jadwal & E-Ticket (public/jadwal.php,
---                     public/eticket.php, dan api/booking/index.php)
+--                     public/eticket.php, dan api/booking/agenda.php)
 -- Jumlah baris      : 12 baris
 -- ============================================================================
 SELECT b.kode_booking,

@@ -6,16 +6,20 @@ window.JiwaApi = {
      */
     async request(endpoint, options = {}) {
         const csrf = (window.JIWASAPA_CONFIG && window.JIWASAPA_CONFIG.csrfToken) || '';
+        const headers = {
+            'X-CSRF-Token': csrf,
+            ...(options.headers || {}),
+        };
+        const isFormData = (typeof FormData !== 'undefined') && (options.body instanceof FormData);
+        if (!isFormData && !headers['Content-Type']) {
+            headers['Content-Type'] = 'application/json';
+        }
         const config = {
             credentials: 'same-origin',
             ...options,
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-Token': csrf,
-                ...(options.headers || {}),
-            },
+            headers,
         };
-        if (config.body && typeof config.body !== 'string') {
+        if (config.body && !isFormData && typeof config.body !== 'string') {
             config.body = JSON.stringify(config.body);
         }
 

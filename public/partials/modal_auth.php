@@ -1,4 +1,10 @@
-<div class="ov" :class="$store.auth.modalOpen ? 'on' : ''" x-show="$store.auth.modalOpen" x-cloak
+<div class="ov on" x-show="$store.auth.modalOpen" x-cloak
+     x-transition:enter="tr-enter"
+     x-transition:enter-start="tr-modal-hidden"
+     x-transition:enter-end="tr-shown"
+     x-transition:leave="tr-leave"
+     x-transition:leave-start="tr-shown"
+     x-transition:leave-end="tr-modal-hidden"
      @keydown.escape.window="if ($store.auth.modalOpen) $store.auth.closeModal()"
      @click.self="$store.auth.closeModal()"
      x-data="{
@@ -47,9 +53,9 @@
         }
      }">
     <div class="modal" role="dialog" aria-modal="true">
-        <button type="button" class="x" @click="$store.auth.closeModal()">&times;</button>
+        <button type="button" class="x" aria-label="Tutup" @click="$store.auth.closeModal()">&times;</button>
         <h3 x-text="$store.auth.tab === 'register' ? 'Buat akun baru' : ($store.auth.tab === 'forgot' ? 'Atur ulang password' : 'Masuk dulu ya')"></h3>
-        <p class="note" x-text="$store.auth.tab === 'forgot' ? 'Kata sandi sementara akan dikirim ke Gmail terdaftar (atau minta reset manual ke Admin jika offline).' : 'Terbuka lintas usia. Cukup pakai alamat Gmail aktif tanpa dokumen klinis.'"></p>
+        <p class="note" x-text="$store.auth.tab === 'forgot' ? 'Tautan konfirmasi pemulihan kata sandi (berlaku 30 menit) akan dikirim ke Gmail terdaftar.' : 'Terbuka lintas usia. Cukup pakai alamat Gmail aktif tanpa dokumen klinis.'"></p>
 
         <div class="chips" x-show="$store.auth.tab !== 'forgot'">
             <button type="button" class="chip" :class="$store.auth.tab === 'login' ? 'on' : ''" @click="$store.auth.tab = 'login'; errMsg = ''">Masuk</button>
@@ -70,11 +76,11 @@
 
         <form x-show="$store.auth.tab === 'register'" x-cloak @submit.prevent="submitRegister()">
             <label class="lbl">Nama lengkap</label>
-            <input type="text" x-model="regForm.nama" required placeholder="Nama lengkap">
+            <input type="text" x-model="regForm.nama" required maxlength="120" placeholder="Nama lengkap">
             <label class="lbl">Alamat Gmail aktif (@gmail.com)</label>
-            <input type="email" x-model="regForm.email" required placeholder="nama@gmail.com">
+            <input type="email" x-model="regForm.email" required maxlength="150" placeholder="nama@gmail.com">
             <label class="lbl">Kata sandi (minimal 8 karakter)</label>
-            <input type="password" x-model="regForm.password" required minlength="8" placeholder="Minimal 8 karakter">
+            <input type="password" x-model="regForm.password" required minlength="8" maxlength="72" placeholder="Minimal 8 karakter">
             <label class="note" style="display:flex;gap:.5rem;align-items:flex-start;margin-bottom:.9rem;cursor:pointer">
                 <input type="checkbox" x-model="regForm.setuju_kebijakan" required style="margin-top:.25rem">
                 <span>Saya menyetujui <strong>Kebijakan Privasi &amp; Ketentuan Layanan</strong> non-fasyankes JiwaSapa.</span>
@@ -100,7 +106,7 @@
             <p x-show="errMsg" x-text="errMsg" class="small" style="color:var(--warnink);font-weight:600;margin-bottom:.7rem"></p>
             <div style="display:flex;gap:.5rem;justify-content:space-between">
                 <button type="button" class="btn ghost" @click="$store.auth.tab = 'login'; errMsg = ''">Kembali</button>
-                <button type="submit" class="btn" :disabled="loading" x-text="loading ? 'Mengirim...' : 'Kirim sandi sementara'"></button>
+                <button type="submit" class="btn" :disabled="loading" x-text="loading ? 'Mengirim...' : 'Kirim tautan reset'"></button>
             </div>
         </form>
     </div>

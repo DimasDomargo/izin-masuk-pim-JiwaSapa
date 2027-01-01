@@ -10,7 +10,8 @@ CREATE TABLE IF NOT EXISTS users (
     password_hash VARCHAR(255) NOT NULL,
     role ENUM('pasien', 'psikolog', 'admin') NOT NULL DEFAULT 'pasien',
     is_active TINYINT(1) NOT NULL DEFAULT 1,
-    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    KEY idx_users_role_active (role, is_active)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS profil_psikolog (
@@ -49,6 +50,11 @@ CREATE TABLE IF NOT EXISTS booking (
     reminder_h1_sent TINYINT(1) NOT NULL DEFAULT 0,
     evaluasi_terkirim TINYINT(1) NOT NULL DEFAULT 0,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    KEY idx_booking_pasien_status_mulai (pasien_id, status, waktu_mulai),
+    KEY idx_booking_psikolog_status_mulai (psikolog_id, status, waktu_mulai),
+    KEY idx_booking_status_created (status, created_at),
+    KEY idx_booking_status_selesai (status, waktu_selesai),
+    KEY idx_booking_reminder (status, reminder_h24_sent, reminder_h1_sent, waktu_mulai),
     CONSTRAINT fk_booking_pasien FOREIGN KEY (pasien_id) REFERENCES users(id) ON DELETE RESTRICT,
     CONSTRAINT fk_booking_psikolog FOREIGN KEY (psikolog_id) REFERENCES users(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -73,6 +79,7 @@ CREATE TABLE IF NOT EXISTS pembayaran (
     jumlah INT UNSIGNED NOT NULL,
     status ENUM('pending', 'paid', 'forfeited', 'refunded_100') NOT NULL DEFAULT 'pending',
     paid_at DATETIME NULL,
+    KEY idx_pembayaran_status (status),
     CONSTRAINT fk_pembayaran_booking FOREIGN KEY (booking_id) REFERENCES booking(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -83,6 +90,7 @@ CREATE TABLE IF NOT EXISTS catatan_harian (
     mood_level TINYINT UNSIGNED NOT NULL,
     isi_terenkripsi TEXT NOT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    KEY idx_jurnal_pasien_tanggal (pasien_id, tanggal, id),
     CONSTRAINT fk_jurnal_pasien FOREIGN KEY (pasien_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -94,18 +102,8 @@ CREATE TABLE IF NOT EXISTS notifikasi (
     tautan VARCHAR(255) NULL,
     is_read TINYINT(1) NOT NULL DEFAULT 0,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    KEY idx_notif_user_read_created (user_id, is_read, created_at),
     CONSTRAINT fk_notif_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE IF NOT EXISTS tiket_bantuan (
-    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    user_id INT UNSIGNED NOT NULL,
-    subjek VARCHAR(180) NOT NULL,
-    pesan TEXT NOT NULL,
-    balasan_admin TEXT NULL,
-    status ENUM('open', 'answered', 'closed') NOT NULL DEFAULT 'open',
-    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT fk_tiket_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS ulasan (
@@ -116,6 +114,7 @@ CREATE TABLE IF NOT EXISTS ulasan (
     rating TINYINT UNSIGNED NOT NULL,
     komentar TEXT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    KEY idx_ulasan_psikolog_id (psikolog_id, id),
     CONSTRAINT fk_ulasan_booking FOREIGN KEY (booking_id) REFERENCES booking(id) ON DELETE CASCADE,
     CONSTRAINT fk_ulasan_pasien FOREIGN KEY (pasien_id) REFERENCES users(id) ON DELETE RESTRICT,
     CONSTRAINT fk_ulasan_psikolog FOREIGN KEY (psikolog_id) REFERENCES users(id) ON DELETE RESTRICT

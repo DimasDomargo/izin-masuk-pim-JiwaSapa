@@ -8,15 +8,15 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     jsonResponse(false, 'Metode tidak diizinkan.', [], 405);
 }
 
-requireRole('admin');
+$admin = requireRole('admin');
 
 $input    = getJsonInput();
 $nama     = trim((string) ($input['nama'] ?? ''));
 $email    = strtolower(trim((string) ($input['email'] ?? '')));
 $password = (string) ($input['password'] ?? '');
 
-if ($nama === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($password) < 8) {
-    jsonResponse(false, 'Nama, email valid, dan kata sandi awal minimal 8 karakter wajib diisi.', [], 400);
+if ($nama === '' || mb_strlen($nama) > 120 || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($password) < 8 || strlen($password) > 72) {
+    jsonResponse(false, 'Nama (maks. 120 karakter), email valid, dan kata sandi awal 8–72 karakter wajib diisi.', [], 400);
 }
 
 try {
@@ -36,6 +36,7 @@ try {
     $pdo->commit();
 
     ensure28DaySlots($pdo, $psikologId);
+    logAdminAudit('create_psikolog', (int) $admin['id'], ['psikolog_id' => $psikologId, 'email' => $email]);
 
     jsonResponse(true, 'Akun psikolog berhasil dibuat. Minta psikolog melengkapi profil & tarif agar tampil di katalog.', [
         'psikolog_id' => $psikologId,
@@ -44,5 +45,6 @@ try {
     if (isset($pdo) && $pdo->inTransaction()) {
         $pdo->rollBack();
     }
+    logBackendError('admin/create_psikolog', $e);
     jsonResponse(false, 'Gagal membuat akun psikolog.', [], 500);
 }

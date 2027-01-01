@@ -8,7 +8,13 @@ $user = requireRole(['pasien', 'psikolog']);
 $pdo  = getDB();
 syncAgendaAndReminders($pdo);
 
+$pg  = getPaginationParams(100, 200);
 $col = $user['role'] === 'psikolog' ? 'b.psikolog_id' : 'b.pasien_id';
+
+$countStmt = $pdo->prepare("SELECT COUNT(*) FROM booking b WHERE {$col} = ?");
+$countStmt->execute([(int) $user['id']]);
+$total = (int) $countStmt->fetchColumn();
+
 $stmt = $pdo->prepare("
     SELECT b.*, up.nama AS pasien_nama, up.email AS pasien_email,
            ups.nama AS psikolog_nama, pp.alamat_praktik,
@@ -22,11 +28,21 @@ $stmt = $pdo->prepare("
     LEFT JOIN ulasan ul ON ul.booking_id = b.id
     WHERE {$col} = ?
     ORDER BY b.waktu_mulai DESC
+    LIMIT ? OFFSET ?
 ");
-$stmt->execute([(int) $user['id']]);
+$stmt->bindValue(1, (int) $user['id'], PDO::PARAM_INT);
+$stmt->bindValue(2, $pg['limit'], PDO::PARAM_INT);
+$stmt->bindValue(3, $pg['offset'], PDO::PARAM_INT);
+$stmt->execute();
 $items = $stmt->fetchAll();
 
 jsonResponse(true, 'Agenda berhasil dimuat.', [
     'server_now' => date('Y-m-d H:i:s'),
     'items'      => $items,
+    'pagination' => [
+        'total'  => $total,
+        'limit'  => $pg['limit'],
+        'offset' => $pg['offset'],
+        'page'   => $pg['page'],
+    ],
 ]);

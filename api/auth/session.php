@@ -35,6 +35,7 @@ try {
         'user'          => null,
     ]);
 } catch (Throwable $e) {
+    logBackendError('auth/session', $e);
     jsonResponse(false, 'Gagal memverifikasi sesi.', [
         'authenticated' => false,
         'user'          => null,
